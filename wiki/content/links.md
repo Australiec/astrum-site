@@ -4,7 +4,7 @@ title: Ссылки
 group: Начало
 order: 3
 cover: /assets/wiki/links.avif
-description: Официальные ссылки проекта ASTRUM (Аструм): Discord-серверы, Telegram-канал, YouTube, сборка модов на Modrinth, мониторинг и магазин.
+description: Официальные ссылки проекта ASTRUM (Аструм): Discord-серверы, Telegram-канал, YouTube, сборка модов на Modrinth, мониторинги и магазин.
 ---
 
 ## Полезные ссылки
@@ -18,7 +18,14 @@ description: Официальные ссылки проекта ASTRUM (Астр
 
 - Покупка доната — [shop.astrums.pro](https://shop.astrums.pro)
 - Сборка модов — [modrinth.com/modpack/astrum](https://modrinth.com/modpack/astrum)
-- Мониторинг — [hotmc.ru](https://hotmc.ru/minecraft-server-261288)
+- Все мониторинги и голосование — [astrums.pro/monitoring](https://astrums.pro/monitoring/)
+
+### Мониторинги сервера
+
+- HotMC — [hotmc.ru/minecraft-server-261288](https://hotmc.ru/minecraft-server-261288)
+- MinecraftRating — [minecraftrating.ru/server/astrum](https://minecraftrating.ru/server/astrum/)
+- Top-Minecrafter — [top-minecrafter.com/server/astrum](https://top-minecrafter.com/server/astrum/)
+- Millida — [millida.net/rating/servers/astrums](https://millida.net/rating/servers/astrums)
 
 ### Социальные сети
 

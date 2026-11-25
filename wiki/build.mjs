@@ -300,6 +300,7 @@ function build() {
         { loc: `${SITE}/map/`, lastmod: day(getLastModified("map/index.html")), changefreq: "weekly", priority: "0.9" },
         { loc: `${SITE}/wardrobe/`, lastmod: day(getLastModified("wardrobe/index.html")), changefreq: "weekly", priority: "0.9" },
         { loc: `${SITE}/rgb/`, lastmod: day(getLastModified("rgb/index.html")), changefreq: "weekly", priority: "0.9" },
+        { loc: `${SITE}/monitoring/`, lastmod: day(getLastModified("monitoring/index.html")), changefreq: "weekly", priority: "0.9" },
         ...pages.map(p => ({
             loc: urlOf(p),
             lastmod: day(p.mtime),
@@ -331,7 +332,7 @@ function build() {
             .trim();
 
     const summaryHints = {
-        links: "Официальные ссылки проекта: основной и правительственный Discord, Telegram, YouTube, Modrinth, HotMC и магазин.",
+        links: "Официальные ссылки проекта: основной и правительственный Discord, Telegram, YouTube, Modrinth, мониторинги и магазин.",
         commands: "Полный список игровых команд сервера: /skin, /settings, /co i, /groups, /sit, /disc, /name, /premium и другие.",
         rules: "Официальные правила ванильного сервера Майнкрафт ASTRUM (Аструм): запрет гриферства, разрешённые моды и ответственность игроков.",
         privacy: "Политика конфиденциальности и использования cookie сайта astrums.pro ванильного сервера Майнкрафт ASTRUM (Аструм).",
@@ -371,6 +372,7 @@ function build() {
 - [Онлайн-карта мира](${SITE}/map/): интерактивная карта городов, спавна и границ измерений
 - [Гардероб скинов и плащей](${SITE}/wardrobe/): 3D-гардероб скинов и официальных плащей, генерация команды для сервера
 - [Генератор RGB текста](${SITE}/rgb/): онлайн-генератор RGB текста и градиентов Minecraft в форматах MiniMessage, EssentialsX и Small Caps
+- [Мониторинги и голосование](${SITE}/monitoring/): ссылки на страницы сервера на мониторингах MinecraftRating, Top-Minecrafter, HotMC и Millida, интервалы голосования и PLUS на неделю за 10 дней голосов
 - [Правила сервера](${SITE}/wiki/rules/): официальные правила сообщества и игры
 - [Политика конфиденциальности](${SITE}/wiki/privacy/): условия обработки информации и использования cookie
 - [Магазин поддержки](https://shop.astrums.pro/): добровольная поддержка проекта
@@ -387,6 +389,9 @@ ${pageSummaries}
 - [Сборка модов на Modrinth](https://modrinth.com/modpack/astrum)
 - [YouTube проекта](https://www.youtube.com/@Astrum_mc)
 - [Страница на HotMC](https://hotmc.ru/minecraft-server-261288)
+- [Страница на MinecraftRating](https://minecraftrating.ru/server/astrum/)
+- [Страница на Top-Minecrafter](https://top-minecrafter.com/server/astrum/)
+- [Страница на Millida](https://millida.net/rating/servers/astrums)
 `;
     writeFileSync(join(root, "llms.txt"), llmsTxt);
 
@@ -403,6 +408,7 @@ ${pageSummaries}
         "map/index.html",
         "wardrobe/index.html",
         "rgb/index.html",
+        "monitoring/index.html",
         "404.html",
         ...pages.map(p => (isHome(p) ? "wiki/index.html" : `wiki/${p.slug}/index.html`)),
     ];
@@ -422,11 +428,11 @@ ${pageSummaries}
     console.log(`Метрики Google (G-2EKC6P77BN) и Yandex (110548865) проверены: 100% страниц отслеживаются (${okCount}/${publicPages.length})`);
 
     if (process.argv.includes("--stamp")) {
-        for (const f of ["index.html", "map/index.html", "wardrobe/index.html", "rgb/index.html", "404.html"]) {
+        for (const f of ["index.html", "map/index.html", "wardrobe/index.html", "rgb/index.html", "monitoring/index.html", "404.html"]) {
             const p = join(root, f);
             if (existsSync(p)) writeFileSync(p, read(p).replace(/__SITE__/g, SITE));
         }
-        console.log("Адрес сайта подставлен в index.html, map/index.html, wardrobe/index.html, rgb/index.html и 404.html");
+        console.log("Адрес сайта подставлен в index.html, map/index.html, wardrobe/index.html, rgb/index.html, monitoring/index.html и 404.html");
     }
 }
 

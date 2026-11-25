@@ -1,0 +1,819 @@
+/* Стили страницы Мониторинги ASTRUM (в стиле Гардероба, RGB и карточек "Как начать играть") */
+
+/* Подключение шрифтов Onest и Rubik */
+@font-face {
+  font-family: Onest;
+  src: url(fonts/onest.woff2) format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Rubik;
+  src: url(fonts/rubik.woff2) format('woff2');
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+}
+
+/* Дизайн-токены: Светлая тема по умолчанию */
+:root {
+  color-scheme: light;
+  --bg: #fff7fd;
+  --surface: #ffffff;
+  --panel: #ffffff;
+  --ink: #2b1c31;
+  --muted: #78667d;
+  --line: #2b1c311a;
+  --soft: #2b1c310a;
+  --coral: #b91b9f;
+  --coral-d: #8b117a;
+  --gold: #9253d4;
+  --rose: #ef91d7;
+  --sky: #9b62e0;
+  --leaf: #ba50b2;
+  --shadow: 0 18px 50px -18px rgba(55, 24, 62, 0.28);
+  --shadow-sm: 0 4px 14px rgba(55, 24, 62, 0.08);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Тёмная тема */
+html[data-sky="night"] {
+  color-scheme: dark;
+  --bg: #010101;
+  --surface: #121212;
+  --panel: #121212;
+  --ink: #f8f1f8;
+  --muted: #ababab;
+  --line: #ffffff1c;
+  --soft: #ffffff0d;
+  --coral: #f071db;
+  --coral-d: #f8a1e9;
+  --gold: #bd96f3;
+  --shadow: 0 18px 50px -18px rgba(0, 0, 0, 0.6);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  background: var(--bg) !important;
+  color: var(--ink);
+}
+
+body {
+  font-family: Onest, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--bg) !important;
+  line-height: 1.6;
+  font-size: 16px;
+  overflow-x: clip;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1, h2, h3, h4, .brand {
+  font-family: Rubik, system-ui, sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.wrap {
+  width: min(1180px, 100% - 48px);
+  margin-inline: auto;
+}
+
+main.monitoring-page {
+  flex: 1 0 auto;
+  padding: 110px 0 64px;
+  position: relative;
+  z-index: 2;
+}
+
+/* Шапка страницы (как в Гардеробе и RGB) */
+.monitoring-head {
+  text-align: center;
+  max-width: 700px;
+  margin: 0 auto 32px;
+}
+
+.monitoring-head .kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--coral);
+  background: color-mix(in srgb, var(--coral) 11%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--coral) 25%, transparent);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.monitoring-head h1 {
+  font-size: clamp(34px, 4.5vw, 54px);
+  margin-bottom: 12px;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.monitoring-head h1 span {
+  background: linear-gradient(135deg, var(--coral) 0%, var(--gold) 50%, var(--sky) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.monitoring-head p {
+  color: var(--muted);
+  font-size: 16.5px;
+  line-height: 1.6;
+}
+
+/* Блок награды за голосование (PLUS на неделю) */
+.reward-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  padding: 22px 26px;
+  border-radius: 26px;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--coral) 32%, var(--line));
+  box-shadow:
+    0 5px 0 color-mix(in srgb, var(--coral) 14%, var(--surface)),
+    var(--shadow-sm);
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.reward-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 12% 50%, color-mix(in srgb, var(--coral) 15%, transparent), transparent 55%),
+    radial-gradient(circle at 90% 50%, color-mix(in srgb, var(--gold) 12%, transparent), transparent 50%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.reward-main {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
+.reward-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 17px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--coral) 0%, var(--gold) 100%);
+  color: #ffffff;
+  transform: rotate(-3deg);
+  box-shadow:
+    0 5px 0 var(--coral-d),
+    0 10px 22px -4px color-mix(in srgb, var(--coral) 45%, transparent);
+}
+
+html[data-sky="night"] .reward-icon {
+  box-shadow:
+    0 5px 0 #9f2d8f,
+    0 10px 22px -4px rgba(240, 113, 219, 0.38);
+}
+
+.reward-icon svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.reward-copy {
+  min-width: 0;
+}
+
+.reward-kicker {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--coral);
+  margin-bottom: 3px;
+}
+
+.reward-title {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  margin-bottom: 5px;
+}
+
+.reward-text {
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.reward-text strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.reward-text code {
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.92em;
+  background: color-mix(in srgb, var(--coral) 12%, var(--surface));
+  color: var(--coral);
+  padding: 1px 6px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.reward-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex: none;
+}
+
+.reward-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 15px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--coral) 12%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--coral) 30%, var(--line));
+  font-family: Rubik, system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.reward-pill .reward-arrow {
+  color: var(--coral);
+}
+
+.reward-note {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.reward-note a {
+  color: var(--coral);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Сетка карточек мониторингов (оформление в стиле "Как начать играть") */
+.monitors-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.monitor-card {
+  --tile: #ff6a45;
+  --tile-d: #d94824;
+  --tile-glow: rgba(255, 106, 69, 0.14);
+  --tilt: -2.5deg;
+
+  position: relative;
+  padding: 30px 28px 28px;
+  border-radius: 26px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 5px 0 color-mix(in srgb, var(--ink) 7%, var(--surface)),
+    var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  overflow: hidden;
+  transition:
+    transform 0.35s var(--ease),
+    box-shadow 0.35s var(--ease),
+    border-color 0.25s ease;
+}
+
+.monitor-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at 18% 18%, var(--tile-glow), transparent 68%);
+  opacity: 0.55;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.monitor-card:hover {
+  transform: translateY(-6px);
+  border-color: color-mix(in srgb, var(--tile) 48%, var(--line));
+  box-shadow:
+    0 5px 0 color-mix(in srgb, var(--ink) 7%, var(--surface)),
+    0 22px 48px -12px rgba(60, 36, 20, 0.16),
+    0 4px 12px -2px rgba(60, 36, 20, 0.05);
+}
+
+html[data-sky="night"] .monitor-card:hover {
+  box-shadow:
+    0 5px 0 color-mix(in srgb, var(--ink) 7%, var(--surface)),
+    0 24px 50px -12px rgba(0, 0, 0, 0.72),
+    0 4px 14px -2px rgba(0, 0, 0, 0.45);
+}
+
+.monitor-card:hover::before {
+  opacity: 1;
+}
+
+/* Цветовые темы карточек */
+.monitor-hotmc {
+  --tile: #ff6a45;
+  --tile-d: #d94824;
+  --tile-glow: rgba(255, 106, 69, 0.14);
+  --tilt: -2.5deg;
+}
+
+.monitor-rating {
+  --tile: #3fae55;
+  --tile-d: #29853b;
+  --tile-glow: rgba(63, 174, 85, 0.14);
+  --tilt: 2deg;
+}
+
+.monitor-topmc {
+  --tile: #3b82f6;
+  --tile-d: #1d5fd1;
+  --tile-glow: rgba(59, 130, 246, 0.15);
+  --tilt: -2deg;
+}
+
+.monitor-millida {
+  --tile: #b91b9f;
+  --tile-d: #861173;
+  --tile-glow: rgba(185, 27, 159, 0.15);
+  --tilt: 2.5deg;
+}
+
+html[data-sky="night"] .monitor-millida {
+  --tile: #d946bf;
+  --tile-d: #9d1785;
+  --tile-glow: rgba(240, 113, 219, 0.16);
+}
+
+/* Верхняя строка карточки: цветной квадратик/плитка с названием + интервал */
+.monitor-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.monitor-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  height: 52px;
+  padding: 0 18px;
+  border-radius: 17px;
+  background: var(--tile);
+  color: #ffffff;
+  font-family: Rubik, system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 16.5px;
+  letter-spacing: -0.015em;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  transform: rotate(var(--tilt));
+  box-shadow:
+    0 6px 0 var(--tile-d),
+    0 10px 22px -4px color-mix(in srgb, var(--tile) 45%, transparent);
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+}
+
+.monitor-card:hover .monitor-badge {
+  transform: translateY(-2px) scale(1.04) rotate(0deg);
+  box-shadow:
+    0 6px 0 var(--tile-d),
+    0 14px 28px -2px color-mix(in srgb, var(--tile) 58%, transparent);
+}
+
+.monitor-cooldown {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--tile) 11%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--tile) 28%, var(--line));
+  white-space: nowrap;
+}
+
+.monitor-cooldown svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: var(--tile);
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+/* Контент карточки */
+.monitor-desc {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.68;
+}
+
+.monitor-desc strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* Кнопка перехода */
+.monitor-foot {
+  margin-top: auto;
+  padding-top: 22px;
+}
+
+.monitor-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 50px;
+  padding: 6px 6px 6px 18px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--tile) 10%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--tile) 28%, var(--line));
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.18s var(--ease),
+    box-shadow 0.2s ease;
+}
+
+.monitor-btn-arrow {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: var(--tile);
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  flex: none;
+  box-shadow: 0 3px 0 var(--tile-d);
+  transition: transform 0.25s var(--ease), background-color 0.2s ease;
+}
+
+.monitor-btn:hover {
+  background: var(--tile);
+  border-color: var(--tile);
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -6px color-mix(in srgb, var(--tile) 45%, transparent);
+}
+
+.monitor-btn:hover .monitor-btn-arrow {
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: none;
+  transform: translateX(2px) rotate(-6deg);
+}
+
+.monitor-btn:active {
+  transform: translateY(0) scale(0.99);
+}
+
+/* Информационная секция снизу (как на странице RGB) */
+.monitoring-info-section {
+  margin-top: 36px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.monitoring-info-section h2 {
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 800;
+  margin-bottom: 20px;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.monitoring-info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.monitoring-info-item {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 22px 24px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.monitoring-info-item:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--coral) 30%, var(--line));
+}
+
+.monitoring-info-item h3 {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 8px;
+  letter-spacing: -0.015em;
+}
+
+.monitoring-info-item p {
+  font-size: 14.5px;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.monitoring-info-item a {
+  color: var(--coral);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.15s ease, opacity 0.15s ease;
+}
+
+.monitoring-info-item a:hover {
+  color: var(--coral-d);
+  opacity: 0.85;
+}
+
+/* Доступность и reduced motion */
+:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .monitor-card,
+  .monitor-badge,
+  .monitor-btn,
+  .monitor-btn-arrow,
+  .monitoring-info-item,
+  .reward-icon {
+    transition: none !important;
+  }
+  .monitor-badge,
+  .reward-icon {
+    transform: none !important;
+  }
+}
+
+/* Адаптивность */
+@media (max-width: 900px) {
+  .reward-banner {
+    padding: 20px 22px;
+    gap: 16px;
+  }
+
+  .reward-meta {
+    align-items: flex-start;
+  }
+
+  .monitors-grid {
+    gap: 18px;
+  }
+
+  .monitor-card {
+    padding: 24px 22px 22px;
+  }
+}
+
+@media (max-width: 768px) {
+  main.monitoring-page {
+    padding: 86px 0 48px;
+  }
+
+  .monitoring-head {
+    margin-bottom: 24px;
+  }
+
+  .monitoring-head .kicker {
+    padding: 5px 12px;
+    font-size: 11px;
+    margin-bottom: 10px;
+  }
+
+  .monitoring-head h1 {
+    font-size: clamp(26px, 7vw, 36px);
+    margin-bottom: 10px;
+  }
+
+  .monitoring-head p {
+    font-size: 14.5px;
+    line-height: 1.55;
+  }
+
+  .monitors-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .monitoring-info-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .wrap {
+    width: min(1180px, 100% - 24px);
+  }
+
+  main.monitoring-page {
+    padding: 76px 0 38px;
+  }
+
+  .monitoring-head {
+    margin-bottom: 18px;
+  }
+
+  .monitoring-head h1 {
+    font-size: clamp(24px, 7vw, 32px);
+    margin-bottom: 8px;
+  }
+
+  .monitoring-head p {
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+
+  .reward-banner {
+    padding: 18px 16px;
+    border-radius: 20px;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .reward-main {
+    align-items: flex-start;
+    gap: 14px;
+    flex-basis: 100%;
+  }
+
+  .reward-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+  }
+
+  .reward-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .reward-title {
+    font-size: 17.5px;
+  }
+
+  .reward-text {
+    font-size: 13.5px;
+  }
+
+  .reward-meta {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  .reward-pill {
+    padding: 7px 12px;
+    font-size: 12.5px;
+    border-radius: 11px;
+  }
+
+  .monitor-card {
+    padding: 20px 16px 18px;
+    border-radius: 20px;
+  }
+
+  .monitor-top {
+    margin-bottom: 14px;
+    gap: 10px;
+  }
+
+  .monitor-badge {
+    height: 46px;
+    padding: 0 15px;
+    border-radius: 14px;
+    font-size: 15px;
+    box-shadow:
+      0 5px 0 var(--tile-d),
+      0 8px 18px -4px color-mix(in srgb, var(--tile) 40%, transparent);
+  }
+
+  .monitor-cooldown {
+    padding: 6px 11px;
+    font-size: 12px;
+    border-radius: 10px;
+  }
+
+  .monitor-desc {
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+
+  .monitor-foot {
+    padding-top: 16px;
+  }
+
+  .monitor-btn {
+    min-height: 46px;
+    padding: 5px 5px 5px 14px;
+    border-radius: 14px;
+    font-size: 13.5px;
+  }
+
+  .monitor-btn-arrow {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    font-size: 16px;
+  }
+
+  .monitoring-info-section {
+    margin-top: 26px;
+    padding-top: 20px;
+  }
+
+  .monitoring-info-item {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .monitoring-info-item h3 {
+    font-size: 15.5px;
+  }
+
+  .monitoring-info-item p {
+    font-size: 13.5px;
+  }
+}

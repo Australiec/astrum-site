@@ -111,6 +111,8 @@ function getChangedUrlsFromGit(siteUrl) {
             urls.add(`${siteUrl}/wardrobe/`);
         } else if (norm.startsWith("rgb/")) {
             urls.add(`${siteUrl}/rgb/`);
+        } else if (norm.startsWith("monitoring/")) {
+            urls.add(`${siteUrl}/monitoring/`);
         } else if (norm.startsWith("wiki/") && norm.endsWith("/index.html")) {
             const rel = norm.replace(/^wiki\//, "").replace(/\/index\.html$/, "");
             urls.add(`${siteUrl}/wiki/${rel}/`);

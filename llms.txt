@@ -19,6 +19,7 @@
 - [Онлайн-карта мира](https://astrums.pro/map/): интерактивная карта городов, спавна и границ измерений
 - [Гардероб скинов и плащей](https://astrums.pro/wardrobe/): 3D-гардероб скинов и официальных плащей, генерация команды для сервера
 - [Генератор RGB текста](https://astrums.pro/rgb/): онлайн-генератор RGB текста и градиентов Minecraft в форматах MiniMessage, EssentialsX и Small Caps
+- [Мониторинги и голосование](https://astrums.pro/monitoring/): ссылки на страницы сервера на мониторингах MinecraftRating, Top-Minecrafter, HotMC и Millida, интервалы голосования и PLUS на неделю за 10 дней голосов
 - [Правила сервера](https://astrums.pro/wiki/rules/): официальные правила сообщества и игры
 - [Политика конфиденциальности](https://astrums.pro/wiki/privacy/): условия обработки информации и использования cookie
 - [Магазин поддержки](https://shop.astrums.pro/): добровольная поддержка проекта
@@ -28,7 +29,7 @@
 
 - [Основная информация](https://astrums.pro/wiki/): Основная информация о сервере Майнкрафт ASTRUM (Аструм): ванильный геймплей без приватов, IP-адреса, версии Java Edition, динамические границы и сборка модов.
 - [Как играть](https://astrums.pro/wiki/how-play/): Инструкция как начать играть на ванильном сервере Майнкрафт ASTRUM (Аструм) бесплатно без лицензии и заявок: IP-адреса, вход и привязка Discord.
-- [Ссылки](https://astrums.pro/wiki/links/): Официальные ссылки проекта ASTRUM (Аструм): Discord-серверы, Telegram-канал, YouTube, сборка модов на Modrinth, мониторинг и магазин.
+- [Ссылки](https://astrums.pro/wiki/links/): Официальные ссылки проекта ASTRUM (Аструм): Discord-серверы, Telegram-канал, YouTube, сборка модов на Modrinth, мониторинги и магазин.
 - [Команды](https://astrums.pro/wiki/commands/): Полный список игровых команд сервера Майнкрафт ASTRUM (Аструм): /skin, /settings, /co i, /groups, /sit, /disc, /name, /premium и другие.
 - [Разные механики](https://astrums.pro/wiki/mechanics/): Уникальные механики сервера Майнкрафт ASTRUM (Аструм): желе опыта, зелья роста, гаечный ключ, бумажные элитры, скрытие ников, динамический барьер мира и…
 - [Крафты](https://astrums.pro/wiki/crafts/): Уникальные рецепты крафта на сервере Майнкрафт ASTRUM (Аструм): камнерез для дерева и меди, блоки света, дыхание дракона, мембраны и бирки.
@@ -44,3 +45,6 @@
 - [Сборка модов на Modrinth](https://modrinth.com/modpack/astrum)
 - [YouTube проекта](https://www.youtube.com/@Astrum_mc)
 - [Страница на HotMC](https://hotmc.ru/minecraft-server-261288)
+- [Страница на MinecraftRating](https://minecraftrating.ru/server/astrum/)
+- [Страница на Top-Minecrafter](https://top-minecrafter.com/server/astrum/)
+- [Страница на Millida](https://millida.net/rating/servers/astrums)

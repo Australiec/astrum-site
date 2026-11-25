@@ -19,6 +19,7 @@ export function renderHeader(template, { rootPrefix = "./", active = "", isSolid
     out = out.replace(/{{NAV_ACTIVE_MAP}}/g, active === "map" ? ' class="active" aria-current="page"' : "");
     out = out.replace(/{{NAV_ACTIVE_WARDROBE}}/g, active === "wardrobe" ? ' class="active" aria-current="page"' : "");
     out = out.replace(/{{NAV_ACTIVE_RGB}}/g, active === "rgb" ? ' class="active" aria-current="page"' : "");
+    out = out.replace(/{{NAV_ACTIVE_MONITORING}}/g, active === "monitoring" ? ' class="active" aria-current="page"' : "");
     out = out.replace(/{{NAV_ACTIVE_WIKI}}/g, active === "wiki" ? ' class="active" aria-current="page"' : "");
 
     // Подстановка путей
@@ -28,6 +29,7 @@ export function renderHeader(template, { rootPrefix = "./", active = "", isSolid
         out = out.replace(/{{ROOT}}map\//g, "map/");
         out = out.replace(/{{ROOT}}wardrobe\//g, "wardrobe/");
         out = out.replace(/{{ROOT}}rgb\//g, "rgb/");
+        out = out.replace(/{{ROOT}}monitoring\//g, "monitoring/");
         out = out.replace(/{{ROOT}}wiki\//g, "wiki/");
         out = out.replace(/{{ROOT}}/g, "./");
     } else {
@@ -38,6 +40,8 @@ export function renderHeader(template, { rootPrefix = "./", active = "", isSolid
             out = out.replace(new RegExp(`href="${rootPrefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}wardrobe\\/"`, "g"), 'href="./"');
         } else if (active === "rgb") {
             out = out.replace(new RegExp(`href="${rootPrefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}rgb\\/"`, "g"), 'href="./"');
+        } else if (active === "monitoring") {
+            out = out.replace(new RegExp(`href="${rootPrefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}monitoring\\/"`, "g"), 'href="./"');
         }
     }
 
@@ -53,6 +57,7 @@ export function renderFooter(template, { rootPrefix = "./" } = {}) {
         out = out.replace(/{{ROOT}}map\//g, "map/");
         out = out.replace(/{{ROOT}}wardrobe\//g, "wardrobe/");
         out = out.replace(/{{ROOT}}rgb\//g, "rgb/");
+        out = out.replace(/{{ROOT}}monitoring\//g, "monitoring/");
         out = out.replace(/{{ROOT}}wiki\//g, "wiki/");
         out = out.replace(/{{ROOT}}/g, "./");
     } else {
@@ -249,7 +254,19 @@ export function syncAllLayouts() {
         writeFileSync(rgbPath, rgbHtml);
     }
 
-    // 5. Шаблон вики (wiki/_template.html) — чтобы все будущие и текущие статьи вики наследовали единую аналитику
+    // 5. Страница мониторингов (monitoring/index.html)
+    const monitoringPath = join(root, "monitoring/index.html");
+    if (existsSync(monitoringPath)) {
+        let monitoringHtml = read(monitoringPath);
+        const monitoringHeader = renderHeader(headerTpl, { rootPrefix: "../", active: "monitoring", isSolid: true });
+        const monitoringFooter = renderFooter(footerTpl, { rootPrefix: "../" });
+        monitoringHtml = replaceSection(monitoringHtml, "HEADER", monitoringHeader);
+        monitoringHtml = replaceSection(monitoringHtml, "FOOTER", monitoringFooter);
+        if (analyticsTpl) monitoringHtml = syncAnalytics(monitoringHtml, analyticsTpl);
+        writeFileSync(monitoringPath, monitoringHtml);
+    }
+
+    // 6. Шаблон вики (wiki/_template.html) — чтобы все будущие и текущие статьи вики наследовали единую аналитику
     const wikiTplPath = join(root, "wiki/_template.html");
     if (existsSync(wikiTplPath) && analyticsTpl) {
         let wikiTplHtml = read(wikiTplPath);
@@ -257,7 +274,7 @@ export function syncAllLayouts() {
         writeFileSync(wikiTplPath, wikiTplHtml);
     }
 
-    // 6. 404 страница (404.html)
+    // 7. 404 страница (404.html)
     const notFoundPath = join(root, "404.html");
     if (existsSync(notFoundPath) && analyticsTpl) {
         let notFoundHtml = read(notFoundPath);
@@ -265,10 +282,10 @@ export function syncAllLayouts() {
         writeFileSync(notFoundPath, notFoundHtml);
     }
 
-    // 7. Автоматический поиск и установка метрик в любые другие страницы (.html)
+    // 8. Автоматический поиск и установка метрик в любые другие страницы (.html)
     if (analyticsTpl) {
         const allPages = findHtmlPages(root);
-        const explicitPages = new Set([indexPath, mapPath, wardrobePath, rgbPath, notFoundPath]);
+        const explicitPages = new Set([indexPath, mapPath, wardrobePath, rgbPath, monitoringPath, notFoundPath]);
         for (const pagePath of allPages) {
             if (explicitPages.has(pagePath)) continue;
             let pageHtml = read(pagePath);

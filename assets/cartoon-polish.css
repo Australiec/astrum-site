@@ -125,11 +125,17 @@ footer .wrap > span { font-size: 12px; max-width: 370px; }
   .join-panel h2 { font-size: 19px; }
   .card-scene { height: 210px; }
 }
-@media (min-width: 1021px) and (max-width: 1200px) {
+@media (min-width: 1021px) and (max-width: 1260px) {
   .top:not(.solid) .wrap { gap: 8px; }
-  .top:not(.solid) .brand { font-size: 19px; padding-inline: 10px; }
-  .top:not(.solid) .nav-links { width: auto; flex: 0 1 auto; padding: 4px; gap: 3px; }
-  .top:not(.solid) .nav-links a { font-size: 12px; padding-inline: 8px; gap: 5px; }
+  .top:not(.solid) .brand { font-size: 18px; padding-inline: 10px; gap: 8px; }
+  .top:not(.solid) .nav-links { width: auto; flex: 0 1 auto; padding: 4px; gap: 2px; }
+  .top:not(.solid) .nav-links a { font-size: 12px; padding-inline: 7px; gap: 5px; }
+  .top:not(.solid) .nav-ic { width: 14px; height: 14px; }
+  .top:not(.solid) .nav-btn { padding-inline: 13px; font-size: 12.5px; }
+}
+@media (min-width: 1021px) and (max-width: 1180px) {
+  .top:not(.solid) .nav-ic { display: none; }
+  .top:not(.solid) .nav-links a { padding-inline: 8px; }
 }
 @media (max-width: 1020px) {
   .top:not(.solid) .nav-links { background: #fffffff9; backdrop-filter: blur(20px); border-color: var(--line); }
