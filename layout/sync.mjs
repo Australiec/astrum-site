@@ -16,6 +16,7 @@ export function renderHeader(template, { rootPrefix = "./", active = "", isSolid
 
     // Активные пункты навигации
     out = out.replace(/{{NAV_ACTIVE_HOME}}/g, active === "home" ? ' class="active"' : "");
+    out = out.replace(/{{NAV_ACTIVE_NEWS}}/g, active === "news" ? ' class="active" aria-current="page"' : "");
     out = out.replace(/{{NAV_ACTIVE_MAP}}/g, active === "map" ? ' class="active" aria-current="page"' : "");
     out = out.replace(/{{NAV_ACTIVE_WARDROBE}}/g, active === "wardrobe" ? ' class="active" aria-current="page"' : "");
     out = out.replace(/{{NAV_ACTIVE_RGB}}/g, active === "rgb" ? ' class="active" aria-current="page"' : "");
@@ -26,6 +27,7 @@ export function renderHeader(template, { rootPrefix = "./", active = "", isSolid
     if (!rootPrefix || rootPrefix === "./") {
         out = out.replace(/{{ROOT}}#/g, "#");
         out = out.replace(/{{ROOT}}assets\//g, "assets/");
+        out = out.replace(/{{ROOT}}news\//g, "news/");
         out = out.replace(/{{ROOT}}map\//g, "map/");
         out = out.replace(/{{ROOT}}wardrobe\//g, "wardrobe/");
         out = out.replace(/{{ROOT}}rgb\//g, "rgb/");
@@ -34,7 +36,9 @@ export function renderHeader(template, { rootPrefix = "./", active = "", isSolid
         out = out.replace(/{{ROOT}}/g, "./");
     } else {
         out = out.replace(/{{ROOT}}/g, rootPrefix);
-        if (active === "map") {
+        if (active === "news" && rootPrefix === "../") {
+            out = out.replace(new RegExp(`href="${rootPrefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}news\\/"`, "g"), 'href="./"');
+        } else if (active === "map") {
             out = out.replace(new RegExp(`href="${rootPrefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}map\\/"`, "g"), 'href="./"');
         } else if (active === "wardrobe") {
             out = out.replace(new RegExp(`href="${rootPrefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}wardrobe\\/"`, "g"), 'href="./"');
@@ -54,6 +58,7 @@ export function renderFooter(template, { rootPrefix = "./" } = {}) {
     if (!rootPrefix || rootPrefix === "./") {
         out = out.replace(/{{ROOT}}#/g, "#");
         out = out.replace(/{{ROOT}}assets\//g, "assets/");
+        out = out.replace(/{{ROOT}}news\//g, "news/");
         out = out.replace(/{{ROOT}}map\//g, "map/");
         out = out.replace(/{{ROOT}}wardrobe\//g, "wardrobe/");
         out = out.replace(/{{ROOT}}rgb\//g, "rgb/");

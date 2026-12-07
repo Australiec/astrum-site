@@ -11,6 +11,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, watch, writ
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderFooter, renderHeader, syncAllLayouts } from "../layout/sync.mjs";
+import { buildNews } from "../news/build.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -289,14 +290,20 @@ function build() {
         writeFileSync(join(dir, "index.html"), out);
     }
 
+    const newsPosts = buildNews();
+
     /* индекс поиска, sitemap, robots */
     writeFileSync(
         join(here, "search.json"),
         JSON.stringify(pages.map(p => ({ s: p.slug, t: p.title, x: plain(p.body).slice(0, 30000) }))),
     );
     const day = d => d.toISOString().slice(0, 10);
+    const newsLastMod = newsPosts[0]
+        ? day(new Date(newsPosts[0].editedTimestamp || newsPosts[0].timestamp))
+        : day(new Date());
     const sitemapEntries = [
         { loc: `${SITE}/`, lastmod: day(getLastModified("index.html")), changefreq: "daily", priority: "1.0" },
+        { loc: `${SITE}/news/`, lastmod: newsLastMod, changefreq: "daily", priority: "0.9" },
         { loc: `${SITE}/map/`, lastmod: day(getLastModified("map/index.html")), changefreq: "weekly", priority: "0.9" },
         { loc: `${SITE}/wardrobe/`, lastmod: day(getLastModified("wardrobe/index.html")), changefreq: "weekly", priority: "0.9" },
         { loc: `${SITE}/rgb/`, lastmod: day(getLastModified("rgb/index.html")), changefreq: "weekly", priority: "0.9" },
@@ -306,6 +313,12 @@ function build() {
             lastmod: day(p.mtime),
             changefreq: isHome(p) ? "weekly" : "monthly",
             priority: isHome(p) ? "0.8" : "0.7",
+        })),
+        ...newsPosts.map(p => ({
+            loc: `${SITE}/news/${p.id}/`,
+            lastmod: day(new Date(p.editedTimestamp || p.timestamp)),
+            changefreq: "monthly",
+            priority: "0.6",
         })),
     ];
     writeFileSync(
@@ -319,7 +332,7 @@ function build() {
     );
     writeFileSync(
         join(root, "robots.txt"),
-        `User-agent: *\nAllow: /\nDisallow: /wiki/admin/\nDisallow: /wiki/content/\nDisallow: /layout/\nDisallow: /scripts/\nDisallow: /*.md$\nDisallow: /*.json$\nDisallow: /*.tsx$\nAllow: /llms.txt\nAllow: /llms-full.txt\nAllow: /wiki/search.json\n\nSitemap: ${SITE}/sitemap.xml\n`,
+        `User-agent: *\nAllow: /\nDisallow: /wiki/admin/\nDisallow: /wiki/content/\nDisallow: /news/data/\nDisallow: /layout/\nDisallow: /scripts/\nDisallow: /*.md$\nDisallow: /*.json$\nDisallow: /*.tsx$\nAllow: /llms.txt\nAllow: /llms-full.txt\nAllow: /wiki/search.json\nAllow: /news/feed.json\n\nSitemap: ${SITE}/sitemap.xml\n`,
     );
 
     /* файлы для ИИ (llms.txt и llms-full.txt) */
@@ -369,6 +382,7 @@ function build() {
 ## Разделы сайта и ресурсы
 
 - [Главная страница](${SITE}/): обзор сервера, быстрый старт, особенности и FAQ
+- [Новости сервера](${SITE}/news/): объявления администрации, серверная пресса и анонсы ивентов из Discord
 - [Онлайн-карта мира](${SITE}/map/): интерактивная карта городов, спавна и границ измерений
 - [Гардероб скинов и плащей](${SITE}/wardrobe/): 3D-гардероб скинов и официальных плащей, генерация команды для сервера
 - [Генератор RGB текста](${SITE}/rgb/): онлайн-генератор RGB текста и градиентов Minecraft в форматах MiniMessage, EssentialsX и Small Caps
@@ -405,12 +419,14 @@ ${pageSummaries}
     // Проверка наличия метрик Google Analytics и Яндекс Метрики на всех страницах
     const publicPages = [
         "index.html",
+        "news/index.html",
         "map/index.html",
         "wardrobe/index.html",
         "rgb/index.html",
         "monitoring/index.html",
         "404.html",
         ...pages.map(p => (isHome(p) ? "wiki/index.html" : `wiki/${p.slug}/index.html`)),
+        ...newsPosts.map(p => `news/${p.id}/index.html`),
     ];
     let okCount = 0;
     for (const rel of publicPages) {

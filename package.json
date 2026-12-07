@@ -6,6 +6,8 @@
     "build": "node wiki/build.mjs",
     "build:layout": "node layout/sync.mjs",
     "dev": "node wiki/dev.mjs",
+    "news:fetch": "node news/fetch.mjs",
+    "news:build": "node news/build.mjs",
     "indexnow": "node scripts/indexnow.mjs",
     "indexnow:all": "node scripts/indexnow.mjs --all"
   },

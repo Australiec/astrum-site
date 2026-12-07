@@ -105,6 +105,34 @@ function getChangedUrlsFromGit(siteUrl) {
             } else {
                 urls.add(`${siteUrl}/wiki/${slug}/`);
             }
+        } else if (norm === "news/data/posts.json") {
+            urls.add(`${siteUrl}/news/`);
+            try {
+                const currentPosts = JSON.parse(readFileSync(join(root, "news/data/posts.json"), "utf8"));
+                const baseRef = eventBefore && !/^0+$/.test(eventBefore) ? eventBefore : "HEAD~1";
+                let prevMap = new Map();
+                try {
+                    const prevRaw = execSync(`git show ${baseRef}:news/data/posts.json`, {
+                        cwd: root,
+                        encoding: "utf8",
+                        stdio: ["ignore", "pipe", "ignore"],
+                    });
+                    for (const p of JSON.parse(prevRaw)) {
+                        prevMap.set(p.id, `${p.editedTimestamp || p.timestamp}:${p.content || ""}`);
+                    }
+                } catch {}
+                for (const p of currentPosts) {
+                    const sig = `${p.editedTimestamp || p.timestamp}:${p.content || ""}`;
+                    if (prevMap.get(p.id) !== sig) {
+                        urls.add(`${siteUrl}/news/${p.id}/`);
+                    }
+                }
+            } catch {}
+        } else if (norm === "news/index.html") {
+            urls.add(`${siteUrl}/news/`);
+        } else if (norm.startsWith("news/") && norm.endsWith("/index.html")) {
+            const rel = norm.replace(/^news\//, "").replace(/\/index\.html$/, "");
+            if (/^\d+$/.test(rel)) urls.add(`${siteUrl}/news/${rel}/`);
         } else if (norm.startsWith("map/")) {
             urls.add(`${siteUrl}/map/`);
         } else if (norm.startsWith("wardrobe/")) {
