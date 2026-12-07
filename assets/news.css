@@ -192,6 +192,13 @@ main.news-page {
   --tag-ink: var(--coral);
   --tag-solid: var(--coral);
   --tag-solid-ink: #ffffff;
+  --tag-bg-mix: 20%;
+  --tag-bd-mix: 52%;
+}
+
+html[data-sky="night"] :where(.news-filter-btn, .news-tag, .news-crumb-btn) {
+  --tag-bg-mix: 22%;
+  --tag-bd-mix: 58%;
 }
 
 .news-filter-btn {
@@ -210,9 +217,21 @@ main.news-page {
   transition: transform 0.16s var(--ease), border-color 0.2s, background-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
+.news-filter-btn[class*="tag-"]:not(.is-active) {
+  border-color: color-mix(in srgb, var(--tag-accent) 44%, transparent);
+  background: color-mix(in srgb, var(--tag-accent) 14%, var(--surface));
+  color: var(--tag-ink);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--tag-accent) 16%, var(--surface));
+}
+
 .news-filter-btn:hover {
   transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--tag-accent) 50%, var(--line));
+  border-color: color-mix(in srgb, var(--tag-accent) 68%, transparent);
+}
+
+.news-filter-btn[class*="tag-"]:not(.is-active):hover {
+  background: color-mix(in srgb, var(--tag-accent) 24%, var(--surface));
+  border-color: color-mix(in srgb, var(--tag-accent) 72%, transparent);
 }
 
 .news-filter-btn:active {
@@ -223,7 +242,9 @@ main.news-page {
   background: var(--tag-solid);
   border-color: var(--tag-solid);
   color: var(--tag-solid-ink);
-  box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--tag-solid) 55%, transparent);
+  box-shadow:
+    0 3px 0 color-mix(in srgb, var(--tag-solid) 65%, #000),
+    0 6px 18px -4px color-mix(in srgb, var(--tag-solid) 65%, transparent);
 }
 
 .news-filter-btn.is-active .news-tag-dot {
@@ -289,46 +310,46 @@ main.news-page {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--coral) 16%, transparent);
 }
 
-/* Цвета категорий: Новости (синий), Пресса (жёлтый), Ивенты (зелёный) */
+/* Цвета категорий: мягкая палитра ASTRUM (Новости — лазурно-синий, Пресса — тёплый золотой, Ивенты — мягкий зелёный) */
 .tag-news {
-  --tag-accent: #2563eb;
-  --tag-ink: #1d4ed8;
-  --tag-solid: #2563eb;
+  --tag-accent: #429ee0;
+  --tag-ink: #1e6aa8;
+  --tag-solid: #419ce0;
   --tag-solid-ink: #ffffff;
 }
 
 .tag-press {
-  --tag-accent: #eab308;
-  --tag-ink: #9a6700;
-  --tag-solid: #facc15;
-  --tag-solid-ink: #241900;
+  --tag-accent: #efb024;
+  --tag-ink: #946200;
+  --tag-solid: #ffc22e;
+  --tag-solid-ink: #2b1c00;
 }
 
 .tag-events {
-  --tag-accent: #16a34a;
-  --tag-ink: #15803d;
-  --tag-solid: #16a34a;
+  --tag-accent: #4cb556;
+  --tag-ink: #23752c;
+  --tag-solid: #4ab356;
   --tag-solid-ink: #ffffff;
 }
 
 html[data-sky="night"] .tag-news {
-  --tag-accent: #60a5fa;
-  --tag-ink: #60a5fa;
-  --tag-solid: #2563eb;
+  --tag-accent: #68bdfa;
+  --tag-ink: #82caff;
+  --tag-solid: #419ce0;
   --tag-solid-ink: #ffffff;
 }
 
 html[data-sky="night"] .tag-press {
-  --tag-accent: #facc15;
-  --tag-ink: #fde047;
-  --tag-solid: #facc15;
-  --tag-solid-ink: #1f1700;
+  --tag-accent: #ffc947;
+  --tag-ink: #ffd970;
+  --tag-solid: #ffc22e;
+  --tag-solid-ink: #241700;
 }
 
 html[data-sky="night"] .tag-events {
-  --tag-accent: #4ade80;
-  --tag-ink: #4ade80;
-  --tag-solid: #16a34a;
+  --tag-accent: #6bd16e;
+  --tag-ink: #84df86;
+  --tag-solid: #4ab356;
   --tag-solid-ink: #ffffff;
 }
 
@@ -1038,8 +1059,8 @@ html[data-sky="night"] .dc-v2-container:not(.no-accent) .news-prose .dc-quote {
   height: 32px;
   padding: 0 12px;
   border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--tag-accent) 36%, transparent);
-  background: color-mix(in srgb, var(--tag-accent) 13%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--tag-accent) var(--tag-bd-mix), transparent);
+  background: color-mix(in srgb, var(--tag-accent) var(--tag-bg-mix), var(--surface));
   color: var(--tag-ink);
   font-size: 12.5px;
   font-weight: 800;
@@ -1195,16 +1216,17 @@ html[data-sky="night"] .dc-v2-container:not(.no-accent) .news-prose .dc-quote {
 }
 
 .news-back-btn {
+  --back-border: var(--line);
   background: var(--surface);
   color: var(--ink);
-  border: 1px solid var(--line);
+  border: 1px solid var(--back-border);
   box-shadow:
     0 4px 0 color-mix(in srgb, var(--ink) 7%, var(--surface)),
     var(--shadow-sm);
 }
 
 html[data-sky="night"] .news-back-btn {
-  border-color: rgba(255, 255, 255, 0.14);
+  --back-border: rgba(255, 255, 255, 0.14);
   box-shadow:
     0 4px 0 rgba(255, 255, 255, 0.05),
     var(--shadow-sm);
@@ -1237,11 +1259,11 @@ html[data-sky="night"] .news-back-btn {
 }
 
 .news-crumb-btn {
-  background: color-mix(in srgb, var(--tag-accent) 13%, var(--surface));
+  background: color-mix(in srgb, var(--tag-accent) var(--tag-bg-mix), var(--surface));
   color: var(--tag-ink);
-  border: 1px solid color-mix(in srgb, var(--tag-accent) 36%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tag-accent) var(--tag-bd-mix), transparent);
   box-shadow:
-    0 4px 0 color-mix(in srgb, var(--tag-accent) 18%, var(--surface)),
+    0 4px 0 color-mix(in srgb, var(--tag-accent) 24%, var(--surface)),
     var(--shadow-sm);
 }
 

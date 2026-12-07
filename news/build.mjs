@@ -293,18 +293,19 @@ function renderComponentsHtml(components, post, ctx, { eagerFirst = false } = {}
     return rendered ? `<div class="dc-v2-root">${rendered}</div>` : "";
 }
 
-function findFirstComponentImage(components = []) {
+function findFirstComponentImage(components = [], { skipSpoilers = false } = {}) {
     let fallbackThumb = null;
     const walk = list => {
         for (const c of list || []) {
             if (!c) continue;
+            if (skipSpoilers && c.spoiler) continue;
             if (c.type === 12 && Array.isArray(c.items)) {
-                const img = c.items.find(it => it.kind === "image" && it.src);
+                const img = c.items.find(it => it.kind === "image" && it.src && (!skipSpoilers || !it.spoiler));
                 if (img) return { src: img.src, width: img.width, height: img.height };
             }
             if (!fallbackThumb) {
                 if (c.type === 11 && c.media?.src) fallbackThumb = { src: c.media.src, width: c.media.width, height: c.media.height };
-                else if (c.accessory?.type === 11 && c.accessory.media?.src) {
+                else if (c.accessory?.type === 11 && c.accessory.media?.src && (!skipSpoilers || !c.accessory.spoiler)) {
                     fallbackThumb = { src: c.accessory.media.src, width: c.accessory.media.width, height: c.accessory.media.height };
                 }
             }
@@ -316,6 +317,21 @@ function findFirstComponentImage(components = []) {
         return null;
     };
     return walk(components) || fallbackThumb;
+}
+
+const HOME_NEWS_FALLBACK_SCENES = [
+    { src: "assets/meadow.webp", width: 760, height: 507 },
+    { src: "assets/rainbow.webp", width: 760, height: 324 },
+    { src: "assets/copper.webp", width: 800, height: 342 },
+];
+
+function getPostCoverImage(post, { skipSpoilers = false, includeEmbedThumb = false } = {}) {
+    const attImg = (post.attachments || []).find(a => a.type === "image" && a.src && (!skipSpoilers || !a.spoiler));
+    const compImg = findFirstComponentImage(post.components, { skipSpoilers });
+    const embImg =
+        (post.embeds || []).find(e => e.image?.src)?.image ||
+        (includeEmbedThumb ? (post.embeds || []).find(e => e.thumbnail?.src)?.thumbnail : null);
+    return attImg || compImg || embImg || null;
 }
 
 function renderAuthorAvatar(post, assetPrefix) {
@@ -466,34 +482,72 @@ const LIGHTBOX_AND_TOAST_HTML = `
         </div>
         <div class="toast" id="toast" role="status" aria-live="polite"></div>`;
 
+function pickHomeNewsPosts(posts) {
+    const chosen = [];
+    const seen = new Set();
+
+    for (const ch of NEWS_CHANNELS) {
+        const match = posts.find(p => p.category === ch.slug);
+        if (match && !seen.has(match.id)) {
+            chosen.push(match);
+            seen.add(match.id);
+        }
+    }
+
+    for (const p of posts) {
+        if (chosen.length >= NEWS_CHANNELS.length) break;
+        if (!seen.has(p.id)) {
+            chosen.push(p);
+            seen.add(p.id);
+        }
+    }
+
+    return chosen;
+}
+
 function renderHomeNewsSection(posts) {
-    const latest = posts.slice(0, 3);
+    const latest = pickHomeNewsPosts(posts);
     const total = posts.length;
 
     const cardsHtml =
         latest.length > 0
             ? `<div class="home-news-grid">
                         ${latest
-                            .map(p => {
+                            .map((p, idx) => {
                                 const dateShort = formatMskDate(p.timestamp, { includeTime: false });
                                 let bodyPreview = p.plainContent || "";
-                                if (p.title && bodyPreview.toLowerCase().startsWith(p.title.toLowerCase())) {
-                                    bodyPreview = bodyPreview.slice(p.title.length).replace(/^[\s.:;—–-]+/, "");
+                                const titlePrefix = (p.title || "").replace(/…$/, "").trim();
+                                if (titlePrefix && bodyPreview.toLowerCase().startsWith(titlePrefix.toLowerCase())) {
+                                    let rest = bodyPreview.slice(titlePrefix.length);
+                                    if (p.title.endsWith("…")) {
+                                        const stop = rest.search(/[.!?\n]/);
+                                        if (stop >= 0) rest = rest.slice(stop + 1);
+                                    }
+                                    bodyPreview = rest.replace(/^[\s.:;—–-]+/, "");
                                 }
                                 const previewText = trimExcerpt(
                                     bodyPreview || `${p.categoryLabel} сервера Minecraft ASTRUM — подробности внутри новости.`,
-                                    170,
+                                    160,
                                 );
-                                return `<a class="home-news-card" href="news/${escapeHtml(p.id)}/">
-                            <div class="home-news-top">
-                                <span class="home-news-tag tag-${escapeHtml(p.category)}"><i></i><span>${escapeHtml(p.categoryLabel)}</span></span>
-                                <span class="home-news-date">${escapeHtml(dateShort)}</span>
+
+                                const cover = getPostCoverImage(p, { skipSpoilers: true, includeEmbedThumb: true });
+                                const fallback = HOME_NEWS_FALLBACK_SCENES[idx % HOME_NEWS_FALLBACK_SCENES.length];
+                                const sceneImg = cover?.src ? cover : fallback;
+                                const imgSrc = escapeHtml(sceneImg.src.replace(/^\/+/, ""));
+                                const dims = sceneImg.width && sceneImg.height ? ` width="${sceneImg.width}" height="${sceneImg.height}"` : "";
+                                const imgAlt = escapeHtml(p.title);
+
+                                return `<a class="home-news-card cat-${escapeHtml(p.category)}" href="news/${escapeHtml(p.id)}/">
+                            <div class="home-news-scene">
+                                <img class="home-news-ambient" src="${imgSrc}" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+                                <img class="home-news-img" src="${imgSrc}"${dims} loading="lazy" decoding="async" alt="${imgAlt}" />
+                                <span class="home-news-badge tag-${escapeHtml(p.category)}"><i></i><span>${escapeHtml(p.categoryLabel)}</span></span>
+                                <span class="home-news-date-pill">${escapeHtml(dateShort)}</span>
                             </div>
-                            <h3>${escapeHtml(p.title)}</h3>
-                            <p>${escapeHtml(previewText)}</p>
-                            <div class="home-news-foot">
-                                <span class="home-news-author">${escapeHtml(p.author?.name || "ASTRUM")}</span>
-                                <span class="home-news-more">Читать <span aria-hidden="true">→</span></span>
+                            <div class="home-news-copy">
+                                <h3>${escapeHtml(p.title)}</h3>
+                                <p>${escapeHtml(previewText)}</p>
+                                <span class="home-news-go" aria-hidden="true">↗</span>
                             </div>
                         </a>`;
                             })
@@ -505,13 +559,13 @@ function renderHomeNewsSection(posts) {
                     <div class="wiki-strip">
                         <div class="wiki-strip-copy">
                             <strong>Все обновления, пресса и ивенты сервера</strong>
-                            <span>${total > 0 ? `В архиве уже ${total} публикаций из Discord — с фильтром по категориям и поиском.` : "Свежие посты из новостных каналов Discord обновляются автоматически."}</span>
+                            <span>${total > 0 ? `На сайте уже ${total} публикаций из Discord — с фильтром по категориям и поиском.` : "Свежие посты из новостных каналов Discord обновляются автоматически."}</span>
                         </div>
                         <div class="wiki-strip-links">
                             <a class="btn btn-main btn-sm" href="news/">Перейти в новости →</a>
-                            <a class="wiki-chip" href="news/?tag=news">Новости</a>
-                            <a class="wiki-chip" href="news/?tag=press">Пресса</a>
-                            <a class="wiki-chip" href="news/?tag=events">Ивенты</a>
+                            <a class="wiki-chip home-news-chip tag-news" href="news/?tag=news"><i></i><span>Новости</span></a>
+                            <a class="wiki-chip home-news-chip tag-press" href="news/?tag=press"><i></i><span>Пресса</span></a>
+                            <a class="wiki-chip home-news-chip tag-events" href="news/?tag=events"><i></i><span>Ивенты</span></a>
                         </div>
                     </div>`;
 }
@@ -664,6 +718,7 @@ export function buildNews() {
         rootPrefix: "../",
     })}
     <body>
+        <canvas id="fx" aria-hidden="true"></canvas>
         <!-- LAYOUT:HEADER -->
         ${listHeader}
         <!-- /LAYOUT:HEADER -->
@@ -706,6 +761,7 @@ export function buildNews() {
         ${listFooter}
         <!-- /LAYOUT:FOOTER -->
         ${LIGHTBOX_AND_TOAST_HTML}
+        <script src="../assets/fx.js" defer></script>
         <script src="../assets/site-header.js" defer></script>
         <script src="./app.js" defer></script>
     </body>
@@ -736,10 +792,7 @@ export function buildNews() {
         const olderPost = i < posts.length - 1 ? posts[i + 1] : null;
         const postCanonical = `${SITE}/news/${post.id}/`;
 
-        const attImg = (post.attachments || []).find(a => a.type === "image" && a.src);
-        const compImg = findFirstComponentImage(post.components);
-        const embImg = (post.embeds || []).find(e => e.image?.src)?.image;
-        const chosenImg = attImg || compImg || embImg || null;
+        const chosenImg = getPostCoverImage(post);
         const ogImage = chosenImg?.src ? `${SITE}/${chosenImg.src.replace(/^\/+/, "")}` : `${SITE}/assets/og.jpg`;
         const ogWidth = chosenImg?.src ? chosenImg.width || undefined : 1200;
         const ogHeight = chosenImg?.src ? chosenImg.height || undefined : 630;
@@ -823,6 +876,7 @@ export function buildNews() {
             rootPrefix: "../../",
         })}
     <body>
+        <canvas id="fx" aria-hidden="true"></canvas>
         <!-- LAYOUT:HEADER -->
         ${articleHeader}
         <!-- /LAYOUT:HEADER -->
@@ -864,6 +918,7 @@ export function buildNews() {
         ${articleFooter}
         <!-- /LAYOUT:FOOTER -->
         ${LIGHTBOX_AND_TOAST_HTML}
+        <script src="../../assets/fx.js" defer></script>
         <script src="../../assets/site-header.js" defer></script>
         <script src="../app.js" defer></script>
     </body>
