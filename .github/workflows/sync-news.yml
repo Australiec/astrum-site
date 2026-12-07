@@ -1,5 +1,6 @@
 # Синхронизирует новости из Discord-каналов (Новости, Пресса, Ивенты),
-# сохраняет оптимизированные изображения и данные в репозиторий и запускает деплой GitHub Pages.
+# сохраняет оптимизированные изображения и данные в отдельную ветку news-assets
+# (не засоряя main) и при обновлениях запускает деплой GitHub Pages.
 name: sync-news
 on:
   schedule:
@@ -23,12 +24,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Restore cached news-assets branch
+        run: |
+          if git ls-remote --exit-code --heads origin news-assets >/dev/null 2>&1; then
+            git fetch --depth=1 origin +news-assets:refs/remotes/origin/news-assets
+            git archive refs/remotes/origin/news-assets | tar -x -C .
+          else
+            echo "Ветка news-assets ещё не создана — будет создана после синхронизации."
+          fi
       - name: Fetch Discord news
         env:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
@@ -36,18 +45,46 @@ jobs:
         run: node news/fetch.mjs
       - name: Verify news build
         run: node news/build.mjs
-      - name: Commit and deploy if updated
+      - name: Commit to news-assets and deploy if updated
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ -n "$(git status --porcelain -- news/data assets/news)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A news/data assets/news
-            git commit -m "chore(news): update Discord news"
-            git pull --rebase --autostash
-            git push
-            gh workflow run pages.yml
+          NEWS_WT="${RUNNER_TEMP}/news-assets-wt"
+          rm -rf "${NEWS_WT}"
+
+          OLD_SHA=""
+          if git rev-parse --verify refs/remotes/origin/news-assets >/dev/null 2>&1; then
+            OLD_SHA="$(git rev-parse refs/remotes/origin/news-assets)"
+            git worktree add "${NEWS_WT}" -B news-assets refs/remotes/origin/news-assets
+          else
+            git worktree add --detach "${NEWS_WT}"
+            git -C "${NEWS_WT}" checkout --orphan news-assets
+            git -C "${NEWS_WT}" rm -rf --quiet . || true
+            git -C "${NEWS_WT}" clean -fdx >/dev/null 2>&1 || true
+          fi
+
+          rm -rf "${NEWS_WT}/news" "${NEWS_WT}/assets"
+          mkdir -p "${NEWS_WT}/news" "${NEWS_WT}/assets/news"
+          cp -a news/data "${NEWS_WT}/news/data"
+          for sub in avatars emojis media; do
+            if [ -d "assets/news/${sub}" ]; then
+              cp -a "assets/news/${sub}" "${NEWS_WT}/assets/news/${sub}"
+            fi
+          done
+
+          if [ -n "$(git -C "${NEWS_WT}" status --porcelain)" ]; then
+            git -C "${NEWS_WT}" config user.name "github-actions[bot]"
+            git -C "${NEWS_WT}" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git -C "${NEWS_WT}" add -A
+            git -C "${NEWS_WT}" commit -m "chore(news): update Discord news"
+            git -C "${NEWS_WT}" push -u origin news-assets
+            if [ -n "${OLD_SHA}" ]; then
+              gh workflow run pages.yml -f news_sync=true -f news_before="${OLD_SHA}"
+            else
+              gh workflow run pages.yml -f news_sync=true
+            fi
           else
             echo "Новых изменений в новостях нет."
           fi
+
+          git worktree remove --force "${NEWS_WT}" >/dev/null 2>&1 || true

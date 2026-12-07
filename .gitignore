@@ -13,3 +13,7 @@ node_modules/
 /news/index.html
 /news/feed.json
 /news/[0-9]*/
+# кеш новостей (хранится в отдельной ветке news-assets и локально, не попадает в main)
+/news/data/
+/assets/news/*
+!/assets/news/.gitkeep

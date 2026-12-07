@@ -64,9 +64,58 @@ function getUrlsFromSitemap(siteUrl) {
     return urls.length > 0 ? urls : [`${siteUrl}/`];
 }
 
+function buildPostSig(post) {
+    return `${post.editedTimestamp || post.timestamp}:${post.content || ""}`;
+}
+
+function addChangedNewsUrls(urls, siteUrl, currentPosts, candidateBaseRefs) {
+    const prevMap = new Map();
+    let hasPrev = false;
+
+    for (const baseRef of candidateBaseRefs) {
+        if (!baseRef) continue;
+        try {
+            const prevRaw = execSync(`git show ${baseRef}:news/data/posts.json`, {
+                cwd: root,
+                encoding: "utf8",
+                stdio: ["ignore", "pipe", "ignore"],
+            });
+            for (const p of JSON.parse(prevRaw)) {
+                prevMap.set(p.id, buildPostSig(p));
+            }
+            hasPrev = true;
+            break;
+        } catch {}
+    }
+
+    for (const p of currentPosts) {
+        if (!hasPrev || prevMap.get(p.id) !== buildPostSig(p)) {
+            urls.add(`${siteUrl}/news/${p.id}/`);
+        }
+    }
+}
+
 // 4. Определение изменённых URL через git
 function getChangedUrlsFromGit(siteUrl) {
     const urls = new Set();
+
+    if (process.env.NEWS_SYNC === "true") {
+        urls.add(`${siteUrl}/`);
+        urls.add(`${siteUrl}/news/`);
+        try {
+            const headRef = "refs/remotes/origin/news-assets";
+            const currentRaw = execSync(`git show ${headRef}:news/data/posts.json`, {
+                cwd: root,
+                encoding: "utf8",
+                stdio: ["ignore", "pipe", "ignore"],
+            });
+            const beforeSha = (process.env.NEWS_BEFORE || "").trim();
+            const safeBefore = /^[a-f0-9]{7,40}$/i.test(beforeSha) ? beforeSha : "";
+            addChangedNewsUrls(urls, siteUrl, JSON.parse(currentRaw), [safeBefore, `${headRef}~1`]);
+        } catch {}
+        return Array.from(urls);
+    }
+
     let changedFiles = [];
 
     try {
@@ -108,25 +157,17 @@ function getChangedUrlsFromGit(siteUrl) {
         } else if (norm === "news/data/posts.json") {
             urls.add(`${siteUrl}/news/`);
             try {
-                const currentPosts = JSON.parse(readFileSync(join(root, "news/data/posts.json"), "utf8"));
+                const diskPath = join(root, "news/data/posts.json");
+                const currentRaw = existsSync(diskPath)
+                    ? readFileSync(diskPath, "utf8")
+                    : execSync("git show HEAD:news/data/posts.json", {
+                          cwd: root,
+                          encoding: "utf8",
+                          stdio: ["ignore", "pipe", "ignore"],
+                      });
+                const eventBefore = process.env.GITHUB_EVENT_BEFORE;
                 const baseRef = eventBefore && !/^0+$/.test(eventBefore) ? eventBefore : "HEAD~1";
-                let prevMap = new Map();
-                try {
-                    const prevRaw = execSync(`git show ${baseRef}:news/data/posts.json`, {
-                        cwd: root,
-                        encoding: "utf8",
-                        stdio: ["ignore", "pipe", "ignore"],
-                    });
-                    for (const p of JSON.parse(prevRaw)) {
-                        prevMap.set(p.id, `${p.editedTimestamp || p.timestamp}:${p.content || ""}`);
-                    }
-                } catch {}
-                for (const p of currentPosts) {
-                    const sig = `${p.editedTimestamp || p.timestamp}:${p.content || ""}`;
-                    if (prevMap.get(p.id) !== sig) {
-                        urls.add(`${siteUrl}/news/${p.id}/`);
-                    }
-                }
+                addChangedNewsUrls(urls, siteUrl, JSON.parse(currentRaw), [baseRef]);
             } catch {}
         } else if (norm === "news/index.html") {
             urls.add(`${siteUrl}/news/`);

@@ -239,7 +239,7 @@ addEventListener('scroll', onScroll, { passive: true }); onScroll();
 /* мягкое появление блоков при прокрутке */
 if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
-  document.querySelectorAll('.p,.card,.step,.qs,.band,.head').forEach(el => { el.classList.add('rv'); io.observe(el); });
+  document.querySelectorAll('.p,.card,.step,.qs,.band,.head,.home-news-card').forEach(el => { el.classList.add('rv'); io.observe(el); });
 }
 
 /* плавный аккордеон FAQ */

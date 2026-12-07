@@ -1,8 +1,10 @@
 /**
  * Синхронизация новостей из 3 каналов Discord в репозиторий (news/data/ + assets/news/).
+ * Парсит только сообщения от ботов и вебхуков (игнорируя сообщения обычных пользователей),
+ * поддерживает как обычные сообщения/эмбеды, так и Discord Components V2.
  *
  * Использование:
- *   DISCORD_BOT_TOKEN=... node news/fetch.mjs           # Обычная синхронизация (последние 100 сообщений, или бэкфилл для пустых каналов)
+ *   DISCORD_BOT_TOKEN=... node news/fetch.mjs           # Обычная синхронизация
  *   DISCORD_BOT_TOKEN=... node news/fetch.mjs --full    # Полный пересбор истории каналов
  */
 
@@ -25,9 +27,10 @@ const emojisDir = join(root, "assets", "news", "emojis");
 
 const API_BASE = "https://discord.com/api/v10";
 const USER_AGENT = "AstrumNewsSync (https://astrums.pro, 1.0.0)";
-const ALLOWED_MSG_TYPES = new Set([0, 19, 20, 21]);
-const IMAGE_EXT_RE = /\.(png|jpe?g|webp|avif|gif)$/i;
-const VIDEO_EXT_RE = /\.(mp4|webm|mov|m4v)$/i;
+const SCHEMA_VERSION = 2;
+const ALLOWED_MSG_TYPES = new Set([0, 19, 20, 21, 23]);
+const IMAGE_EXT_RE = /\.(png|jpe?g|webp|avif|gif)(\?|$)/i;
+const VIDEO_EXT_RE = /\.(mp4|webm|mov|m4v)(\?|$)/i;
 
 function loadDotEnv() {
     const envPath = join(root, ".env");
@@ -134,7 +137,7 @@ function readLocalDimensions(absPath) {
     return { width: null, height: null };
 }
 
-async function saveOptimizedImage(url, relOutPath, { maxWidth = 1400, quality = 84, isGifHint = false } = {}) {
+async function saveOptimizedImage(url, relOutPath, { maxWidth = 1400, quality = 84, isGifHint = false, fallbackUrl = "" } = {}) {
     const absOutPath = join(root, relOutPath);
     if (existsSync(absOutPath)) {
         return {
@@ -143,7 +146,17 @@ async function saveOptimizedImage(url, relOutPath, { maxWidth = 1400, quality = 
         };
     }
 
-    const buf = await downloadBuffer(url);
+    let buf;
+    try {
+        buf = await downloadBuffer(url);
+    } catch (err) {
+        if (fallbackUrl && fallbackUrl !== url) {
+            buf = await downloadBuffer(fallbackUrl);
+        } else {
+            throw err;
+        }
+    }
+
     let outBuf;
     const looksGif = isGifHint || (buf[0] === 0x47 && buf[1] === 0x49 && buf[2] === 0x46);
 
@@ -205,6 +218,28 @@ async function ensureAvatar(author) {
     }
 }
 
+async function ensureCustomEmojiById(id, name, animated, emojisMeta) {
+    if (!id) return;
+    const relPath = `assets/news/emojis/${id}.webp`;
+    const absPath = join(root, relPath);
+    if (!existsSync(absPath)) {
+        const url = animated
+            ? `https://cdn.discordapp.com/emojis/${id}.gif?size=48`
+            : `https://cdn.discordapp.com/emojis/${id}.webp?size=48`;
+        try {
+            await saveOptimizedImage(url, relPath, {
+                maxWidth: 48,
+                quality: 82,
+                isGifHint: Boolean(animated),
+            });
+        } catch (err) {
+            console.warn(`[Эмодзи] Пропущен ${name}:${id}:`, err.message);
+            return;
+        }
+    }
+    emojisMeta[id] = { name: name || "emoji", src: relPath };
+}
+
 async function ensureCustomEmojis(textList, emojisMeta) {
     const re = /<(a?):([a-zA-Z0-9_]+):(\d+)>/g;
     for (const raw of textList) {
@@ -212,36 +247,19 @@ async function ensureCustomEmojis(textList, emojisMeta) {
         let m;
         while ((m = re.exec(raw)) !== null) {
             const [, animated, name, id] = m;
-            const relPath = `assets/news/emojis/${id}.webp`;
-            const absPath = join(root, relPath);
-            if (!existsSync(absPath)) {
-                const url = animated
-                    ? `https://cdn.discordapp.com/emojis/${id}.gif?size=48`
-                    : `https://cdn.discordapp.com/emojis/${id}.webp?size=48`;
-                try {
-                    await saveOptimizedImage(url, relPath, {
-                        maxWidth: 48,
-                        quality: 82,
-                        isGifHint: Boolean(animated),
-                    });
-                } catch (err) {
-                    console.warn(`[Эмодзи] Пропущен ${name}:${id}:`, err.message);
-                    continue;
-                }
-            }
-            emojisMeta[id] = { name, src: relPath };
+            await ensureCustomEmojiById(id, name, Boolean(animated), emojisMeta);
         }
     }
 }
 
-function isImageAttachment(att) {
-    if (att.content_type && att.content_type.startsWith("image/")) return true;
-    return IMAGE_EXT_RE.test(att.filename || "");
+function isImageUrlOrMime(contentType, urlOrName) {
+    if (contentType && contentType.startsWith("image/")) return true;
+    return IMAGE_EXT_RE.test(urlOrName || "");
 }
 
-function isVideoAttachment(att) {
-    if (att.content_type && att.content_type.startsWith("video/")) return true;
-    return VIDEO_EXT_RE.test(att.filename || "");
+function isVideoUrlOrMime(contentType, urlOrName) {
+    if (contentType && contentType.startsWith("video/")) return true;
+    return VIDEO_EXT_RE.test(urlOrName || "");
 }
 
 function extractYoutubeId(url) {
@@ -260,25 +278,264 @@ function extractYoutubeId(url) {
     return "";
 }
 
+function collectRawTextsFromComponents(components = []) {
+    const texts = [];
+    const emojis = [];
+    const walk = list => {
+        for (const c of list || []) {
+            if (!c) continue;
+            if (typeof c.content === "string" && c.content) texts.push(c.content);
+            if (typeof c.description === "string" && c.description) texts.push(c.description);
+            if (typeof c.label === "string" && c.label) texts.push(c.label);
+            if (c.emoji?.id) emojis.push(c.emoji);
+            if (Array.isArray(c.items)) {
+                for (const item of c.items) {
+                    if (item?.description) texts.push(item.description);
+                }
+            }
+            if (c.accessory) walk([c.accessory]);
+            if (Array.isArray(c.components)) walk(c.components);
+        }
+    };
+    walk(components);
+    return { texts, emojis };
+}
+
 function normalizeMessageSnapshot(msg) {
-    if (msg.content || (msg.attachments && msg.attachments.length > 0) || (msg.embeds && msg.embeds.length > 0)) {
+    const hasMain =
+        Boolean(msg.content?.trim()) ||
+        (msg.attachments && msg.attachments.length > 0) ||
+        (msg.embeds && msg.embeds.length > 0) ||
+        (msg.components && msg.components.length > 0);
+
+    if (hasMain) {
         return {
             content: msg.content || "",
             attachments: msg.attachments || [],
             embeds: msg.embeds || [],
+            components: msg.components || [],
             forwarded: false,
         };
     }
+
     const snap = msg.message_snapshots?.[0]?.message;
     if (snap) {
         return {
             content: snap.content || "",
             attachments: snap.attachments || [],
             embeds: snap.embeds || [],
+            components: snap.components || [],
             forwarded: true,
         };
     }
-    return { content: "", attachments: [], embeds: [], forwarded: false };
+
+    return { content: "", attachments: [], embeds: [], components: [], forwarded: false };
+}
+
+function resolveMediaRef(mediaObj, rawAttachments, consumedAttIds) {
+    if (!mediaObj) return { url: "", proxyUrl: "", contentType: "", filename: "", size: 0 };
+    let url = mediaObj.url || "";
+    const proxyUrl = mediaObj.proxy_url || "";
+    let contentType = mediaObj.content_type || "";
+    let filename = "";
+    let size = 0;
+
+    if (url.startsWith("attachment://")) {
+        const targetName = url.slice("attachment://".length);
+        const att = rawAttachments.find(a => a.filename === targetName);
+        if (att) {
+            consumedAttIds.add(att.id);
+            url = att.url;
+            contentType = contentType || att.content_type || "";
+            filename = att.filename || targetName;
+            size = att.size || 0;
+        }
+    } else if (url) {
+        // Если медиа из Components V2 дублирует файл из msg.attachments — помечаем как использованное
+        try {
+            const pathKey = new URL(url).pathname;
+            for (const att of rawAttachments) {
+                try {
+                    if (new URL(att.url).pathname === pathKey || (att.proxy_url && new URL(att.proxy_url).pathname === pathKey)) {
+                        consumedAttIds.add(att.id);
+                        filename = filename || att.filename || "";
+                        size = size || att.size || 0;
+                        contentType = contentType || att.content_type || "";
+                    }
+                } catch {}
+            }
+        } catch {}
+    }
+
+    if (!filename && url) {
+        try {
+            filename = decodeURIComponent(new URL(url).pathname.split("/").pop() || "");
+        } catch {}
+    }
+
+    return { url, proxyUrl, contentType, filename, size };
+}
+
+async function normalizeComponentsTree(rawList, msgId, rawAttachments, consumedAttIds, counter) {
+    const out = [];
+
+    for (const comp of rawList || []) {
+        if (!comp || typeof comp.type !== "number") continue;
+
+        if (comp.type === 17) {
+            // Container
+            const children = await normalizeComponentsTree(comp.components, msgId, rawAttachments, consumedAttIds, counter);
+            if (children.length > 0) {
+                out.push({
+                    type: 17,
+                    accentColor: typeof comp.accent_color === "number" ? comp.accent_color : null,
+                    spoiler: Boolean(comp.spoiler),
+                    components: children,
+                });
+            }
+        } else if (comp.type === 9) {
+            // Section
+            const children = await normalizeComponentsTree(comp.components, msgId, rawAttachments, consumedAttIds, counter);
+            let accessory = null;
+            if (comp.accessory) {
+                const accList = await normalizeComponentsTree([comp.accessory], msgId, rawAttachments, consumedAttIds, counter);
+                accessory = accList[0] || null;
+            }
+            if (children.length > 0 || accessory) {
+                out.push({
+                    type: 9,
+                    components: children,
+                    accessory,
+                });
+            }
+        } else if (comp.type === 10) {
+            // TextDisplay
+            if (typeof comp.content === "string" && comp.content.trim()) {
+                out.push({
+                    type: 10,
+                    content: comp.content,
+                });
+            }
+        } else if (comp.type === 11) {
+            // Thumbnail
+            const ref = resolveMediaRef(comp.media, rawAttachments, consumedAttIds);
+            if (ref.url && isImageUrlOrMime(ref.contentType, ref.filename || ref.url)) {
+                const idx = ++counter.n;
+                try {
+                    const imgInfo = await saveOptimizedImage(ref.url, `assets/news/media/${msgId}-c${idx}.webp`, {
+                        maxWidth: 480,
+                        quality: 84,
+                        isGifHint: (ref.contentType || "").includes("gif") || /\.gif(\?|$)/i.test(ref.url),
+                        fallbackUrl: ref.proxyUrl,
+                    });
+                    out.push({
+                        type: 11,
+                        media: imgInfo,
+                        description: comp.description || "",
+                        spoiler: Boolean(comp.spoiler),
+                    });
+                } catch (err) {
+                    console.warn(`[Components V2 Thumbnail] Ошибка загрузки (${msgId}):`, err.message);
+                }
+            }
+        } else if (comp.type === 12) {
+            // MediaGallery
+            const items = [];
+            for (const item of comp.items || []) {
+                const ref = resolveMediaRef(item?.media, rawAttachments, consumedAttIds);
+                if (!ref.url) continue;
+                if (isImageUrlOrMime(ref.contentType, ref.filename || ref.url)) {
+                    const idx = ++counter.n;
+                    try {
+                        const imgInfo = await saveOptimizedImage(ref.url, `assets/news/media/${msgId}-c${idx}.webp`, {
+                            maxWidth: 1400,
+                            quality: 84,
+                            isGifHint: (ref.contentType || "").includes("gif") || /\.gif(\?|$)/i.test(ref.url),
+                            fallbackUrl: ref.proxyUrl,
+                        });
+                        items.push({
+                            kind: "image",
+                            src: imgInfo.src,
+                            width: imgInfo.width,
+                            height: imgInfo.height,
+                            description: item.description || "",
+                            spoiler: Boolean(item.spoiler),
+                        });
+                    } catch (err) {
+                        console.warn(`[Components V2 Gallery] Ошибка загрузки (${msgId}):`, err.message);
+                    }
+                } else if (isVideoUrlOrMime(ref.contentType, ref.filename || ref.url)) {
+                    items.push({
+                        kind: "video",
+                        filename: ref.filename || "video.mp4",
+                        size: ref.size || 0,
+                        description: item.description || "",
+                        spoiler: Boolean(item.spoiler),
+                    });
+                }
+            }
+            if (items.length > 0) {
+                out.push({ type: 12, items });
+            }
+        } else if (comp.type === 13) {
+            // File
+            const ref = resolveMediaRef(comp.file, rawAttachments, consumedAttIds);
+            const filename = comp.name || ref.filename || "file";
+            const size = comp.size || ref.size || 0;
+            out.push({
+                type: 13,
+                filename,
+                size,
+                spoiler: Boolean(comp.spoiler),
+            });
+        } else if (comp.type === 14) {
+            // Separator
+            out.push({
+                type: 14,
+                divider: comp.divider !== false,
+                spacing: comp.spacing === 2 ? 2 : 1,
+            });
+        } else if (comp.type === 1) {
+            // ActionRow -> сохраняем только Link Buttons (style === 5)
+            const buttons = (comp.components || [])
+                .filter(b => b && b.type === 2 && b.style === 5 && typeof b.url === "string" && /^https?:\/\//i.test(b.url))
+                .map(b => ({
+                    label: b.label || "Перейти",
+                    url: b.url,
+                    emojiName: b.emoji?.name || "",
+                    emojiId: b.emoji?.id || "",
+                }));
+            if (buttons.length > 0) {
+                out.push({ type: 1, buttons });
+            }
+        } else if (comp.type === 2 && comp.style === 5 && typeof comp.url === "string" && /^https?:\/\//i.test(comp.url)) {
+            // Link Button напрямую как accessory у Section
+            out.push({
+                type: 2,
+                style: 5,
+                label: comp.label || "Перейти",
+                url: comp.url,
+                emojiName: comp.emoji?.name || "",
+                emojiId: comp.emoji?.id || "",
+            });
+        }
+    }
+
+    return out;
+}
+
+function collectMediaFromComponents(components = [], usedFiles) {
+    for (const c of components || []) {
+        if (!c) continue;
+        if (c.type === 11 && c.media?.src) usedFiles.add(c.media.src);
+        if (c.type === 12 && Array.isArray(c.items)) {
+            for (const item of c.items) {
+                if (item?.src) usedFiles.add(item.src);
+            }
+        }
+        if (c.accessory) collectMediaFromComponents([c.accessory], usedFiles);
+        if (Array.isArray(c.components)) collectMediaFromComponents(c.components, usedFiles);
+    }
 }
 
 function readJsonSafe(filePath, fallback) {
@@ -312,6 +569,7 @@ function cleanupOrphanedAssets(posts, meta) {
             if (emb.image?.src) usedFiles.add(emb.image.src);
             if (emb.thumbnail?.src) usedFiles.add(emb.thumbnail.src);
         }
+        collectMediaFromComponents(post.components, usedFiles);
     }
     for (const em of Object.values(meta.emojis || {})) {
         if (em?.src) usedFiles.add(em.src);
@@ -356,13 +614,11 @@ async function main() {
     const existingMeta = readJsonSafe(metaPath, {
         guildId: "",
         users: {},
-        roles: {},
         channels: {},
         emojis: {},
     });
 
     const usersMeta = { ...(existingMeta.users || {}) };
-    const rolesMeta = { ...(existingMeta.roles || {}) };
     const channelsMeta = { ...(existingMeta.channels || {}) };
     const emojisMeta = { ...(existingMeta.emojis || {}) };
 
@@ -386,23 +642,18 @@ async function main() {
         if (guildId && !fetchedGuilds.has(guildId)) {
             fetchedGuilds.add(guildId);
             try {
-                const [roles, channels] = await Promise.all([
-                    discordFetch(`/guilds/${guildId}/roles`, token),
-                    discordFetch(`/guilds/${guildId}/channels`, token),
-                ]);
-                for (const r of roles) {
-                    rolesMeta[r.id] = { name: r.name, color: r.color || 0 };
-                }
+                const channels = await discordFetch(`/guilds/${guildId}/channels`, token);
                 for (const ch of channels) {
                     channelsMeta[ch.id] = ch.name;
                 }
             } catch (err) {
-                console.warn(`[Guild ${guildId}] Не удалось загрузить роли/каналы:`, err.message);
+                console.warn(`[Guild ${guildId}] Не удалось загрузить каналы:`, err.message);
             }
         }
 
         const existingForChannel = byChannelExisting.get(cfg.id) || [];
-        const maxMessages = explicitLimit ?? (fullSync ? 1000 : existingForChannel.length === 0 ? 300 : 100);
+        const hasLegacySchema = existingForChannel.some(p => p.schemaVersion !== SCHEMA_VERSION);
+        const maxMessages = explicitLimit ?? (fullSync ? 1000 : existingForChannel.length === 0 || hasLegacySchema ? 300 : 100);
 
         console.log(`[Discord] Читаем канал #${channelInfo.name || cfg.slug} (${cfg.id}), лимит ${maxMessages}...`);
         const { messages, reachedEnd } = await fetchChannelMessages(cfg.id, token, maxMessages);
@@ -415,37 +666,59 @@ async function main() {
             }
         }
 
-        // Сохраняем более старые архивные посты, которые не попали в окно синхронизации
+        // Сохраняем более старые архивные посты (только обновлённой схемы от ботов/вебхуков)
         if (!fullSync && !reachedEnd && oldestFetchedId !== null) {
             for (const oldPost of existingForChannel) {
-                if (BigInt(oldPost.id) < BigInt(oldestFetchedId)) {
+                if (oldPost.schemaVersion === SCHEMA_VERSION && BigInt(oldPost.id) < BigInt(oldestFetchedId)) {
                     nextPostsById.set(oldPost.id, oldPost);
                 }
             }
         }
 
+        let botWebhookCount = 0;
+
         for (const msg of messages) {
             if (!ALLOWED_MSG_TYPES.has(msg.type)) continue;
 
-            const { content, attachments: rawAttachments, embeds: rawEmbeds, forwarded } = normalizeMessageSnapshot(msg);
-            if (!content.trim() && rawAttachments.length === 0 && rawEmbeds.length === 0) continue;
+            // Игнорируем сообщения обычных пользователей: берём ТОЛЬКО ботов и Webhook
+            const isBotOrWebhook = Boolean(msg.author?.bot || msg.webhook_id);
+            if (!isBotOrWebhook) continue;
+
+            const {
+                content,
+                attachments: rawAttachments,
+                embeds: rawEmbeds,
+                components: rawComponents,
+                forwarded,
+            } = normalizeMessageSnapshot(msg);
+
+            if (
+                !content.trim() &&
+                rawAttachments.length === 0 &&
+                rawEmbeds.length === 0 &&
+                rawComponents.length === 0
+            ) {
+                continue;
+            }
 
             if (msg.author?.id) {
-                usersMeta[msg.author.id] = msg.author.global_name || msg.author.username || usersMeta[msg.author.id] || "Участник";
+                usersMeta[msg.author.id] = msg.author.global_name || msg.author.username || usersMeta[msg.author.id] || "ASTRUM";
             }
             for (const mention of msg.mentions || []) {
                 if (mention?.id) {
-                    usersMeta[mention.id] = mention.global_name || mention.username || usersMeta[mention.id] || "Участник";
+                    usersMeta[mention.id] = mention.global_name || mention.username || usersMeta[mention.id] || "участник";
                 }
             }
 
-            const emojiTexts = [
+            const compTextsInfo = collectRawTextsFromComponents(rawComponents);
+            const allTextSources = [
                 content,
+                ...compTextsInfo.texts,
                 ...rawEmbeds.flatMap(e => [e.title, e.description, ...(e.fields || []).flatMap(f => [f.name, f.value])]),
             ];
 
-            // Подтягиваем упомянутых пользователей, которых нет в mentions
-            const userMentionMatches = [...emojiTexts.join("\n").matchAll(/<@!?(\d+)>/g)].map(m => m[1]);
+            // Подтягиваем упомянутых пользователей (<@id>), которых нет в mentions
+            const userMentionMatches = [...allTextSources.join("\n").matchAll(/<@!?(\d+)>/g)].map(m => m[1]);
             for (const uid of userMentionMatches) {
                 if (!usersMeta[uid]) {
                     try {
@@ -456,19 +729,36 @@ async function main() {
                     }
                 }
             }
-            await ensureCustomEmojis(emojiTexts, emojisMeta);
+
+            await ensureCustomEmojis(allTextSources, emojisMeta);
+            for (const btnEmoji of compTextsInfo.emojis) {
+                await ensureCustomEmojiById(btnEmoji.id, btnEmoji.name, Boolean(btnEmoji.animated), emojisMeta);
+            }
 
             const avatarRel = await ensureAvatar(msg.author);
 
+            const consumedAttIds = new Set();
+            const mediaCounter = { n: 0 };
+            const components = await normalizeComponentsTree(
+                rawComponents,
+                msg.id,
+                rawAttachments,
+                consumedAttIds,
+                mediaCounter,
+            );
+
             const attachments = [];
             for (const att of rawAttachments) {
-                if (isImageAttachment(att)) {
+                if (consumedAttIds.has(att.id)) continue;
+
+                if (isImageUrlOrMime(att.content_type, att.filename)) {
                     const isGif = (att.content_type || "").includes("gif") || /\.gif$/i.test(att.filename || "");
                     try {
                         const imgInfo = await saveOptimizedImage(att.url, `assets/news/media/${msg.id}-${att.id}.webp`, {
                             maxWidth: 1400,
                             quality: 84,
                             isGifHint: isGif,
+                            fallbackUrl: att.proxy_url,
                         });
                         attachments.push({
                             id: att.id,
@@ -481,7 +771,7 @@ async function main() {
                     } catch (err) {
                         console.warn(`[Медиа] Ошибка загрузки ${att.filename} (${msg.id}):`, err.message);
                     }
-                } else if (isVideoAttachment(att)) {
+                } else if (isVideoUrlOrMime(att.content_type, att.filename)) {
                     attachments.push({
                         id: att.id,
                         type: "video",
@@ -503,7 +793,6 @@ async function main() {
                 const emb = rawEmbeds[idx];
                 const ytId = extractYoutubeId(emb.url);
 
-                // Если это просто авто-разворачивание картинки по ссылке в тексте, не дублируем карточкой embed, а подгружаем как картинку
                 if ((emb.type === "image" || emb.type === "gifv") && !emb.title && !emb.description) {
                     const mediaUrl = emb.image?.url || emb.thumbnail?.url || emb.url;
                     if (mediaUrl && /\.(png|jpe?g|webp|avif|gif)(\?|$)/i.test(mediaUrl)) {
@@ -526,8 +815,6 @@ async function main() {
                     continue;
                 }
 
-                // Обычные link-превью (не rich и не YouTube), когда в тексте уже есть ссылка, часто лишние;
-                // но rich-эмбеды (от вебхуков/ботов) и YouTube сохраняем полностью!
                 if (emb.type !== "rich" && !ytId && !emb.title && !emb.description) continue;
 
                 let embedImage = null;
@@ -567,9 +854,14 @@ async function main() {
                 });
             }
 
-            if (!content.trim() && attachments.length === 0 && embeds.length === 0) continue;
+            if (!content.trim() && attachments.length === 0 && embeds.length === 0 && components.length === 0) {
+                continue;
+            }
+
+            botWebhookCount++;
 
             nextPostsById.set(msg.id, {
+                schemaVersion: SCHEMA_VERSION,
                 id: msg.id,
                 channelId: cfg.id,
                 category: cfg.slug,
@@ -582,12 +874,17 @@ async function main() {
                     id: msg.author?.id || "",
                     name: msg.author?.global_name || msg.author?.username || "ASTRUM",
                     avatar: avatarRel,
+                    isBot: true,
+                    isWebhook: Boolean(msg.webhook_id),
                 },
                 content,
+                components,
                 attachments,
                 embeds,
             });
         }
+
+        console.log(`[Discord] Из них от ботов/вебхуков сохранено: ${botWebhookCount}.`);
     }
 
     const sortedPosts = Array.from(nextPostsById.values()).sort((a, b) => {
@@ -598,7 +895,6 @@ async function main() {
     const nextMeta = {
         guildId: guildIdMain,
         users: Object.fromEntries(Object.entries(usersMeta).sort(([a], [b]) => a.localeCompare(b))),
-        roles: Object.fromEntries(Object.entries(rolesMeta).sort(([a], [b]) => a.localeCompare(b))),
         channels: Object.fromEntries(Object.entries(channelsMeta).sort(([a], [b]) => a.localeCompare(b))),
         emojis: Object.fromEntries(Object.entries(emojisMeta).sort(([a], [b]) => a.localeCompare(b))),
     };
@@ -609,7 +905,7 @@ async function main() {
     const metaChanged = writeJsonIfChanged(metaPath, nextMeta);
 
     console.log(
-        `[Итого] Всего постов: ${sortedPosts.length}. Изменения: posts=${postsChanged ? "да" : "нет"}, meta=${metaChanged ? "да" : "нет"}.`,
+        `[Итого] Всего постов (боты/вебхуки): ${sortedPosts.length}. Изменения: posts=${postsChanged ? "да" : "нет"}, meta=${metaChanged ? "да" : "нет"}.`,
     );
 }
 

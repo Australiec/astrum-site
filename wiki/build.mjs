@@ -314,12 +314,17 @@ function build() {
             changefreq: isHome(p) ? "weekly" : "monthly",
             priority: isHome(p) ? "0.8" : "0.7",
         })),
-        ...newsPosts.map(p => ({
-            loc: `${SITE}/news/${p.id}/`,
-            lastmod: day(new Date(p.editedTimestamp || p.timestamp)),
-            changefreq: "monthly",
-            priority: "0.6",
-        })),
+        ...newsPosts.map(p => {
+            const postDate = new Date(p.editedTimestamp || p.timestamp);
+            const ageDays = (Date.now() - postDate.getTime()) / 86400_000;
+            const isRecent = Number.isFinite(ageDays) && ageDays <= 30;
+            return {
+                loc: `${SITE}/news/${p.id}/`,
+                lastmod: day(postDate),
+                changefreq: isRecent ? "weekly" : "monthly",
+                priority: isRecent ? "0.7" : "0.6",
+            };
+        }),
     ];
     writeFileSync(
         join(root, "sitemap.xml"),
@@ -364,6 +369,14 @@ function build() {
         })
         .join("\n");
 
+    const latestNewsSummaries = newsPosts
+        .slice(0, 8)
+        .map(p => {
+            const d = day(new Date(p.timestamp));
+            return `- [${p.title}](${SITE}/news/${p.id}/) (${p.categoryLabel}, ${d}): ${trimDesc(p.excerpt, 140)}`;
+        })
+        .join("\n");
+
     const llmsTxt = `# ASTRUM
 
 > Бесплатный открытый ванильный полу-РП сервер Майнкрафт (Java Edition 1.21–26.3, основная версия 26.2) без приватов, заявок, проходок и обязательной лицензии. Стабильные 20 TPS, города, парламент, ваниль+ механики, динамические границы миров и система варки напитков Brewery.
@@ -395,7 +408,7 @@ function build() {
 ## База знаний (Вики)
 
 ${pageSummaries}
-
+${latestNewsSummaries ? `\n## Последние новости\n\n${latestNewsSummaries}\n` : ""}
 ## Сообщество и ссылки
 
 - [Discord-сервер](https://discord.gg/7jnWGDB2fP)

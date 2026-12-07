@@ -187,8 +187,14 @@ main.news-page {
   gap: 8px;
 }
 
-.news-filter-btn {
+:where(.news-filter-btn, .news-tag, .news-crumb-btn) {
   --tag-accent: var(--coral);
+  --tag-ink: var(--coral);
+  --tag-solid: var(--coral);
+  --tag-solid-ink: #ffffff;
+}
+
+.news-filter-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -206,7 +212,7 @@ main.news-page {
 
 .news-filter-btn:hover {
   transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--tag-accent) 45%, var(--line));
+  border-color: color-mix(in srgb, var(--tag-accent) 50%, var(--line));
 }
 
 .news-filter-btn:active {
@@ -214,14 +220,14 @@ main.news-page {
 }
 
 .news-filter-btn.is-active {
-  background: var(--tag-accent);
-  border-color: var(--tag-accent);
-  color: #ffffff;
-  box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--tag-accent) 60%, transparent);
+  background: var(--tag-solid);
+  border-color: var(--tag-solid);
+  color: var(--tag-solid-ink);
+  box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--tag-solid) 55%, transparent);
 }
 
 .news-filter-btn.is-active .news-tag-dot {
-  background: #ffffff;
+  background: var(--tag-solid-ink);
   box-shadow: none;
 }
 
@@ -235,8 +241,8 @@ main.news-page {
 }
 
 .news-filter-btn.is-active .news-filter-count {
-  background: rgba(255, 255, 255, 0.22);
-  color: #ffffff;
+  background: color-mix(in srgb, var(--tag-solid-ink) 20%, transparent);
+  color: var(--tag-solid-ink);
 }
 
 .news-search {
@@ -283,29 +289,47 @@ main.news-page {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--coral) 16%, transparent);
 }
 
-/* Цвета категорий (Новости / Пресса / Ивенты) */
+/* Цвета категорий: Новости (синий), Пресса (жёлтый), Ивенты (зелёный) */
 .tag-news {
-  --tag-accent: #b91b9f;
+  --tag-accent: #2563eb;
+  --tag-ink: #1d4ed8;
+  --tag-solid: #2563eb;
+  --tag-solid-ink: #ffffff;
 }
 
 .tag-press {
-  --tag-accent: #3b6ef5;
+  --tag-accent: #eab308;
+  --tag-ink: #9a6700;
+  --tag-solid: #facc15;
+  --tag-solid-ink: #241900;
 }
 
 .tag-events {
-  --tag-accent: #d9820b;
+  --tag-accent: #16a34a;
+  --tag-ink: #15803d;
+  --tag-solid: #16a34a;
+  --tag-solid-ink: #ffffff;
 }
 
 html[data-sky="night"] .tag-news {
-  --tag-accent: #f071db;
+  --tag-accent: #60a5fa;
+  --tag-ink: #60a5fa;
+  --tag-solid: #2563eb;
+  --tag-solid-ink: #ffffff;
 }
 
 html[data-sky="night"] .tag-press {
-  --tag-accent: #6e9bff;
+  --tag-accent: #facc15;
+  --tag-ink: #fde047;
+  --tag-solid: #facc15;
+  --tag-solid-ink: #1f1700;
 }
 
 html[data-sky="night"] .tag-events {
-  --tag-accent: #ffb838;
+  --tag-accent: #4ade80;
+  --tag-ink: #4ade80;
+  --tag-solid: #16a34a;
+  --tag-solid-ink: #ffffff;
 }
 
 .news-tag-dot {
@@ -323,14 +347,14 @@ html[data-sky="night"] .tag-events {
   margin-inline: auto;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 34px;
 }
 
 .news-card {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 24px;
-  padding: 24px 26px 20px;
+  padding: 22px 24px 24px;
   box-shadow:
     0 5px 0 color-mix(in srgb, var(--ink) 6%, var(--surface)),
     var(--shadow-sm);
@@ -342,6 +366,13 @@ html[data-sky="night"] .tag-events {
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
+html[data-sky="night"] .news-card {
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 6px 0 rgba(255, 255, 255, 0.04),
+    0 18px 42px -14px rgba(0, 0, 0, 0.75);
+}
+
 .news-card:hover {
   border-color: color-mix(in srgb, var(--coral) 28%, var(--line));
 }
@@ -350,7 +381,19 @@ html[data-sky="night"] .tag-events {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 12px 16px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.news-head-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
 }
 
 .news-author {
@@ -490,11 +533,35 @@ a.news-date-link:hover {
 }
 
 .news-prose .dc-quote {
-  border-left: 3px solid var(--coral);
-  background: color-mix(in srgb, var(--coral) 6%, var(--surface));
-  padding: 8px 14px;
-  border-radius: 0 12px 12px 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ink) 4.5%, var(--panel));
+  border: 1px solid var(--line);
+  border-left: 4px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  padding: 15px 20px;
   color: var(--ink);
+}
+
+html[data-sky="night"] .news-prose .dc-quote {
+  background: rgba(0, 0, 0, 0.34);
+  border-color: rgba(255, 255, 255, 0.08);
+  border-left-color: rgba(255, 255, 255, 0.26);
+}
+
+.dc-v2-container:not(.no-accent) .news-prose .dc-quote {
+  border-left-color: color-mix(in srgb, var(--dc-accent) 70%, var(--ink));
+}
+
+html[data-sky="night"] .dc-v2-container:not(.no-accent) .news-prose .dc-quote {
+  border-left-color: color-mix(in srgb, var(--dc-accent) 62%, var(--bg));
+}
+
+.news-prose .dc-quote > * + * {
+  margin-top: 8px;
+}
+
+.news-prose .dc-quote p,
+.news-prose .dc-quote .dc-h {
+  margin: 0;
 }
 
 .news-prose .dc-code {
@@ -560,6 +627,141 @@ a.news-date-link:hover {
   background: var(--soft);
   color: inherit;
   user-select: auto;
+}
+
+/* Discord Components V2 (Container, Section, Separator, Thumbnail, Link Buttons) */
+.dc-v2-root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dc-v2-container {
+  --dc-accent: var(--coral);
+  border-left: 4px solid var(--dc-accent);
+  border-top: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px 18px;
+  background: color-mix(in srgb, var(--soft) 68%, var(--surface));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dc-v2-container.no-accent {
+  border-left-width: 1px;
+  border-left-color: var(--line);
+}
+
+.dc-v2-section {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dc-v2-section-body {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dc-v2-section-acc {
+  flex: none;
+}
+
+.news-media-btn.dc-v2-thumb {
+  width: 96px;
+  height: 96px;
+  border-radius: 14px;
+}
+
+.news-media-btn.dc-v2-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dc-v2-sep {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 4px 0;
+}
+
+.dc-v2-sep.sp-2 {
+  margin: 10px 0;
+}
+
+.dc-v2-spacer.sp-1 {
+  height: 6px;
+}
+
+.dc-v2-spacer.sp-2 {
+  height: 14px;
+}
+
+.dc-v2-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dc-v2-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 11px;
+  border: 1px solid color-mix(in srgb, var(--coral) 32%, var(--line));
+  background: color-mix(in srgb, var(--coral) 12%, var(--surface));
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 700;
+  transition: transform 0.16s var(--ease), background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.dc-v2-btn:hover {
+  background: var(--coral);
+  border-color: var(--coral);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.news-media-btn.is-media-spoiler {
+  position: relative;
+  cursor: pointer;
+}
+
+.news-media-btn.is-media-spoiler img {
+  filter: blur(26px) brightness(0.65);
+  transform: scale(1.06);
+}
+
+.dc-media-spoiler-badge {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: fit-content;
+  height: fit-content;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(12, 10, 16, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.news-media-btn:not(.is-media-spoiler) .dc-media-spoiler-badge {
+  display: none;
 }
 
 /* Эмбеды Discord и YouTube */
@@ -828,49 +1030,33 @@ a.news-date-link:hover {
   color: var(--muted);
 }
 
-/* Подвал карточки: тег + кнопки действий */
-.news-card-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-}
-
-.news-card-tags {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
+/* Тег категории и кнопки действий в шапке карточки */
 .news-tag {
-  --tag-accent: var(--coral);
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 6px 12px;
+  height: 32px;
+  padding: 0 12px;
   border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--tag-accent) 32%, transparent);
-  background: color-mix(in srgb, var(--tag-accent) 12%, var(--surface));
-  color: var(--tag-accent);
+  border: 1px solid color-mix(in srgb, var(--tag-accent) 36%, transparent);
+  background: color-mix(in srgb, var(--tag-accent) 13%, var(--surface));
+  color: var(--tag-ink);
   font-size: 12.5px;
   font-weight: 800;
   cursor: pointer;
+  white-space: nowrap;
   transition: transform 0.16s var(--ease), background-color 0.2s, color 0.2s, border-color 0.2s;
 }
 
 .news-tag:hover {
   transform: translateY(-1px);
-  background: var(--tag-accent);
-  border-color: var(--tag-accent);
-  color: #ffffff;
+  background: var(--tag-solid);
+  border-color: var(--tag-solid);
+  color: var(--tag-solid-ink);
 }
 
 .news-tag:hover .news-tag-dot {
-  background: #ffffff;
+  background: var(--tag-solid-ink);
   box-shadow: none;
 }
 
@@ -878,15 +1064,15 @@ a.news-date-link:hover {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 
 .news-action-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 34px;
-  padding: 0 12px;
+  height: 32px;
+  padding: 0 11px;
   border-radius: 10px;
   border: 1px solid var(--line);
   background: var(--soft);
@@ -894,6 +1080,7 @@ a.news-date-link:hover {
   font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
   transition: border-color 0.2s, background-color 0.2s, color 0.2s, transform 0.15s;
 }
 
@@ -985,23 +1172,131 @@ a.news-date-link:hover {
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--muted);
 }
 
-.news-back-link:hover {
+.news-back-btn,
+.news-crumb-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 14px;
+  font-family: Rubik, system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  transition:
+    transform 0.18s var(--ease),
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    box-shadow 0.2s;
+}
+
+.news-back-btn {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 4px 0 color-mix(in srgb, var(--ink) 7%, var(--surface)),
+    var(--shadow-sm);
+}
+
+html[data-sky="night"] .news-back-btn {
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 4px 0 rgba(255, 255, 255, 0.05),
+    var(--shadow-sm);
+}
+
+.news-back-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--coral);
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.18s var(--ease);
+}
+
+.news-back-btn:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--coral) 50%, var(--line));
   color: var(--coral);
 }
 
-.news-crumb-tag {
-  --tag-accent: var(--coral);
-  color: var(--tag-accent);
+.news-back-btn:hover svg {
+  transform: translateX(-2px);
 }
 
-.news-crumb-tag:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.news-back-btn:active,
+.news-crumb-btn:active {
+  transform: translateY(1px);
+}
+
+.news-crumb-btn {
+  background: color-mix(in srgb, var(--tag-accent) 13%, var(--surface));
+  color: var(--tag-ink);
+  border: 1px solid color-mix(in srgb, var(--tag-accent) 36%, transparent);
+  box-shadow:
+    0 4px 0 color-mix(in srgb, var(--tag-accent) 18%, var(--surface)),
+    var(--shadow-sm);
+}
+
+.news-crumb-btn .news-crumb-arrow {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.85;
+  transition: transform 0.18s var(--ease), opacity 0.2s;
+}
+
+.news-crumb-btn:hover {
+  transform: translateY(-2px);
+  background: var(--tag-solid);
+  border-color: var(--tag-solid);
+  color: var(--tag-solid-ink);
+  box-shadow:
+    0 4px 0 color-mix(in srgb, var(--tag-solid) 55%, #000),
+    0 10px 20px -6px color-mix(in srgb, var(--tag-solid) 50%, transparent);
+}
+
+.news-crumb-btn:hover .news-tag-dot {
+  background: var(--tag-solid-ink);
+  box-shadow: none;
+}
+
+.news-crumb-btn:hover .news-crumb-arrow {
+  opacity: 1;
+  transform: translateX(2px);
+}
+
+/* Подсветка совпадений при поиске */
+mark.news-hit {
+  background: color-mix(in srgb, var(--coral) 20%, #fde68a);
+  color: var(--ink);
+  border-radius: 5px;
+  padding: 0 3px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+html[data-sky="night"] mark.news-hit {
+  background: color-mix(in srgb, var(--coral) 32%, transparent);
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--coral) 55%, transparent);
+}
+
+.dc-spoiler:not(.is-revealed) mark.news-hit {
+  background: transparent;
+  color: transparent;
+  box-shadow: none;
 }
 
 .news-pn {
@@ -1149,10 +1444,29 @@ a.news-date-link:hover {
     font-size: 12.5px;
   }
 
+  .news-feed {
+    gap: 22px;
+  }
+
   .news-card {
-    padding: 18px 16px 16px;
+    padding: 18px 16px 18px;
     border-radius: 20px;
     gap: 13px;
+  }
+
+  .news-prose .dc-quote {
+    padding: 12px 15px;
+  }
+
+  .news-card-head {
+    padding-bottom: 12px;
+    gap: 10px;
+  }
+
+  .news-head-controls {
+    width: 100%;
+    justify-content: flex-start;
+    margin-left: 0;
   }
 
   .news-prose {
@@ -1179,6 +1493,21 @@ a.news-date-link:hover {
 
   .dc-yt-thumb {
     width: 100%;
+  }
+
+  .dc-v2-container {
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  .dc-v2-section {
+    gap: 12px;
+  }
+
+  .news-media-btn.dc-v2-thumb {
+    width: 72px;
+    height: 72px;
+    border-radius: 11px;
   }
 
   .news-pn {

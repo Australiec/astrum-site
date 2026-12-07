@@ -167,6 +167,11 @@
 
         const mediaBtn = e.target.closest("[data-lightbox-src]");
         if (mediaBtn) {
+            if (mediaBtn.classList.contains("is-media-spoiler")) {
+                mediaBtn.classList.remove("is-media-spoiler");
+                mediaBtn.setAttribute("aria-label", "Увеличить изображение");
+                return;
+            }
             openLightbox(mediaBtn.dataset.lightboxSrc, mediaBtn.dataset.lightboxAlt);
             return;
         }
@@ -246,11 +251,87 @@
         loadMoreBtn.textContent = `Показать ещё (${Math.min(batchSize, remaining)})`;
     }
 
+    function escapeRegex(str) {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function highlightInCard(cardEl, rawQuery) {
+        const q = rawQuery.trim();
+        if (!q || !cardEl) return;
+
+        const targets = [
+            cardEl.querySelector(".news-author-name"),
+            cardEl.querySelector(".news-card-body"),
+        ].filter(Boolean);
+
+        const tryHighlight = patterns => {
+            const re = new RegExp(patterns.map(escapeRegex).join("|"), "gi");
+            let totalHits = 0;
+
+            for (const rootEl of targets) {
+                const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, {
+                    acceptNode(node) {
+                        if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+                        const parent = node.parentElement;
+                        if (!parent) return NodeFilter.FILTER_REJECT;
+                        if (parent.closest("script, style, svg, mark, .dc-spoiler:not(.is-revealed), .dc-media-spoiler-badge")) {
+                            return NodeFilter.FILTER_REJECT;
+                        }
+                        return NodeFilter.FILTER_ACCEPT;
+                    },
+                });
+
+                const textNodes = [];
+                let curr;
+                while ((curr = walker.nextNode())) {
+                    textNodes.push(curr);
+                }
+
+                for (const textNode of textNodes) {
+                    const text = textNode.nodeValue;
+                    re.lastIndex = 0;
+                    if (!re.test(text)) continue;
+
+                    re.lastIndex = 0;
+                    const frag = document.createDocumentFragment();
+                    let lastIdx = 0;
+                    let match;
+                    while ((match = re.exec(text)) !== null) {
+                        if (match.index > lastIdx) {
+                            frag.appendChild(document.createTextNode(text.slice(lastIdx, match.index)));
+                        }
+                        const mark = document.createElement("mark");
+                        mark.className = "news-hit";
+                        mark.textContent = match[0];
+                        frag.appendChild(mark);
+                        lastIdx = match.index + match[0].length;
+                        totalHits++;
+                        if (match[0].length === 0) break;
+                    }
+                    if (lastIdx < text.length) {
+                        frag.appendChild(document.createTextNode(text.slice(lastIdx)));
+                    }
+                    textNode.replaceWith(frag);
+                }
+            }
+            return totalHits;
+        };
+
+        const hits = tryHighlight([q]);
+        if (hits === 0 && /\s/.test(q)) {
+            const words = [...new Set(q.split(/\s+/).filter(w => w.length >= 2))].sort((a, b) => b.length - a.length);
+            if (words.length > 0) tryHighlight(words);
+        }
+    }
+
     function appendBatch(items) {
         const tpl = document.createElement("template");
         tpl.innerHTML = items.map(p => p.html).join("\n");
         const frag = tpl.content;
         formatLocalTime(frag);
+        if (searchQuery) {
+            frag.querySelectorAll(".news-card").forEach(card => highlightInCard(card, searchQuery));
+        }
         feedEl.appendChild(frag);
     }
 

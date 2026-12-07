@@ -5,6 +5,17 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      news_sync:
+        description: "Запуск после обновления новостей (для IndexNow)"
+        required: false
+        type: boolean
+        default: false
+      news_before:
+        description: "Предыдущий SHA ветки news-assets для diff IndexNow"
+        required: false
+        type: string
+        default: ""
 permissions:
   contents: read
   pages: write
@@ -22,6 +33,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Restore news data & assets from news-assets branch
+        run: |
+          if git ls-remote --exit-code --heads origin news-assets >/dev/null 2>&1; then
+            git fetch --depth=5 origin +news-assets:refs/remotes/origin/news-assets
+            git archive refs/remotes/origin/news-assets | tar -x -C .
+          else
+            echo "Ветка news-assets не найдена — новости будут пустыми до первого запуска sync-news."
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -40,4 +59,6 @@ jobs:
         env:
           GITHUB_EVENT_BEFORE: ${{ github.event.before }}
           GITHUB_SHA: ${{ github.sha }}
+          NEWS_SYNC: ${{ github.event_name == 'workflow_dispatch' && inputs.news_sync == true && 'true' || 'false' }}
+          NEWS_BEFORE: ${{ github.event_name == 'workflow_dispatch' && inputs.news_before || '' }}
         continue-on-error: true

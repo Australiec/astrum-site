@@ -8,14 +8,16 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { renderFooter, renderHeader, syncAnalytics } from "../layout/sync.mjs";
+import { renderFooter, renderHeader, replaceSection, syncAnalytics } from "../layout/sync.mjs";
 import { BATCH_SIZE, CHANNEL_BY_SLUG, INITIAL_SSR_COUNT, NEWS_CHANNELS } from "./config.mjs";
 import {
+    collectComponentsText,
     discordToPlainText,
     escapeHtml,
     extractPostTitle,
     formatMskDate,
     renderDiscordMarkdown,
+    replaceEmojiShortcodes,
     trimExcerpt,
 } from "./discord-md.mjs";
 
@@ -55,12 +57,9 @@ function embedColorHex(colorNum) {
     return `#${colorNum.toString(16).padStart(6, "0")}`;
 }
 
-function renderAttachmentsHtml(post, assetPrefix, { eagerFirst = false } = {}) {
-    const atts = post.attachments || [];
-    if (atts.length === 0) return "";
-
-    const images = atts.filter(a => a.type === "image" && a.src);
-    const others = atts.filter(a => a.type !== "image");
+function renderMediaCollectionHtml(items, post, assetPrefix, { eagerFirst = false } = {}) {
+    const images = items.filter(a => (a.type === "image" || a.kind === "image") && a.src);
+    const others = items.filter(a => a.type !== "image" && a.kind !== "image");
     let html = "";
 
     if (images.length > 0) {
@@ -76,11 +75,14 @@ function renderAttachmentsHtml(post, assetPrefix, { eagerFirst = false } = {}) {
         const itemsHtml = images
             .map((img, i) => {
                 const src = `${assetPrefix}${img.src.replace(/^\/+/, "")}`;
-                const alt = img.alt ? escapeHtml(img.alt) : `Изображение к новости ${escapeHtml(post.title)}`;
+                const rawAlt = img.description || img.alt;
+                const alt = rawAlt ? escapeHtml(rawAlt) : `Изображение к новости ${escapeHtml(post.title)}`;
                 const dims = img.width && img.height ? ` width="${img.width}" height="${img.height}"` : "";
                 const loading = eagerFirst && i === 0 ? 'fetchpriority="high"' : 'loading="lazy"';
-                return `<button type="button" class="news-media-btn" data-lightbox-src="${escapeHtml(src)}" data-lightbox-alt="${alt}" aria-label="Увеличить изображение">
+                const spoilerCls = img.spoiler ? " is-media-spoiler" : "";
+                return `<button type="button" class="news-media-btn${spoilerCls}" data-lightbox-src="${escapeHtml(src)}" data-lightbox-alt="${alt}" aria-label="${img.spoiler ? "Показать скрытое изображение" : "Увеличить изображение"}">
                     <img src="${escapeHtml(src)}"${dims} alt="${alt}" ${loading} decoding="async" />
+                    ${img.spoiler ? '<span class="dc-media-spoiler-badge">Спойлер · Нажмите</span>' : ""}
                 </button>`;
             })
             .join("");
@@ -91,8 +93,9 @@ function renderAttachmentsHtml(post, assetPrefix, { eagerFirst = false } = {}) {
     if (others.length > 0) {
         const otherHtml = others
             .map(att => {
-                const icon = att.type === "video" ? "🎬" : "📎";
-                const label = att.type === "video" ? "Видео в Discord" : "Файл в Discord";
+                const isVideo = att.type === "video" || att.kind === "video";
+                const icon = isVideo ? "🎬" : "📎";
+                const label = isVideo ? "Видео в Discord" : "Файл в Discord";
                 const sizeText = att.size ? ` · ${formatBytes(att.size)}` : "";
                 return `<a class="news-file-chip" href="${escapeHtml(post.discordUrl)}" target="_blank" rel="noopener noreferrer">
                     <span class="news-file-ic" aria-hidden="true">${icon}</span>
@@ -107,6 +110,12 @@ function renderAttachmentsHtml(post, assetPrefix, { eagerFirst = false } = {}) {
     }
 
     return html;
+}
+
+function renderAttachmentsHtml(post, assetPrefix, { eagerFirst = false } = {}) {
+    const atts = post.attachments || [];
+    if (atts.length === 0) return "";
+    return renderMediaCollectionHtml(atts, post, assetPrefix, { eagerFirst });
 }
 
 function renderEmbedsHtml(post, ctx) {
@@ -132,11 +141,14 @@ function renderEmbedsHtml(post, ctx) {
 
             const accent = embedColorHex(emb.color);
             const style = accent ? ` style="--embed-accent:${accent}"` : "";
-            const authorHtml = emb.authorName ? `<div class="dc-embed-author">${escapeHtml(emb.authorName)}</div>` : "";
-            const titleHtml = emb.title
+            const cleanAuthor = replaceEmojiShortcodes(emb.authorName);
+            const cleanTitle = replaceEmojiShortcodes(emb.title);
+            const cleanFooter = replaceEmojiShortcodes(emb.footerText);
+            const authorHtml = cleanAuthor ? `<div class="dc-embed-author">${escapeHtml(cleanAuthor)}</div>` : "";
+            const titleHtml = cleanTitle
                 ? emb.url
-                    ? `<div class="dc-embed-title"><a href="${escapeHtml(emb.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(emb.title)}</a></div>`
-                    : `<div class="dc-embed-title">${escapeHtml(emb.title)}</div>`
+                    ? `<div class="dc-embed-title"><a href="${escapeHtml(emb.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(cleanTitle)}</a></div>`
+                    : `<div class="dc-embed-title">${escapeHtml(cleanTitle)}</div>`
                 : "";
             const descHtml = emb.description
                 ? `<div class="dc-embed-desc">${renderDiscordMarkdown(emb.description, ctx)}</div>`
@@ -147,7 +159,7 @@ function renderEmbedsHtml(post, ctx) {
                           .map(
                               f =>
                                   `<div class="dc-embed-field${f.inline ? " inline" : ""}">
-                                      <div class="dc-embed-field-name">${escapeHtml(f.name)}</div>
+                                      <div class="dc-embed-field-name">${escapeHtml(replaceEmojiShortcodes(f.name))}</div>
                                       <div class="dc-embed-field-val">${renderDiscordMarkdown(f.value, ctx)}</div>
                                   </div>`,
                           )
@@ -157,11 +169,11 @@ function renderEmbedsHtml(post, ctx) {
                 ? `<img class="dc-embed-thumb" src="${escapeHtml(ctx.assetPrefix + emb.thumbnail.src)}" alt="" width="${emb.thumbnail.width || 80}" height="${emb.thumbnail.height || 80}" loading="lazy" decoding="async" />`
                 : "";
             const imgHtml = emb.image?.src
-                ? `<button type="button" class="news-media-btn dc-embed-img-btn" data-lightbox-src="${escapeHtml(ctx.assetPrefix + emb.image.src)}" data-lightbox-alt="${escapeHtml(emb.title || "Вложение")}">
+                ? `<button type="button" class="news-media-btn dc-embed-img-btn" data-lightbox-src="${escapeHtml(ctx.assetPrefix + emb.image.src)}" data-lightbox-alt="${escapeHtml(cleanTitle || "Вложение")}">
                       <img src="${escapeHtml(ctx.assetPrefix + emb.image.src)}"${emb.image.width && emb.image.height ? ` width="${emb.image.width}" height="${emb.image.height}"` : ""} alt="" loading="lazy" decoding="async" />
                    </button>`
                 : "";
-            const footerHtml = emb.footerText ? `<div class="dc-embed-footer">${escapeHtml(emb.footerText)}</div>` : "";
+            const footerHtml = cleanFooter ? `<div class="dc-embed-footer">${escapeHtml(cleanFooter)}</div>` : "";
 
             return `<div class="dc-embed"${style}>
                 <div class="dc-embed-main">
@@ -180,6 +192,132 @@ function renderEmbedsHtml(post, ctx) {
         .join("");
 }
 
+function renderLinkButtonHtml(btn, ctx) {
+    let emojiHtml = "";
+    if (btn.emojiId && ctx.emojis?.[btn.emojiId]?.src) {
+        emojiHtml = `<img class="dc-emoji" src="${escapeHtml(ctx.assetPrefix + ctx.emojis[btn.emojiId].src)}" alt="" width="18" height="18" loading="lazy" decoding="async" />`;
+    } else if (btn.emojiName && !btn.emojiId) {
+        emojiHtml = `<span aria-hidden="true">${escapeHtml(btn.emojiName)}</span>`;
+    }
+    return `<a class="dc-v2-btn" href="${escapeHtml(btn.url)}" target="_blank" rel="noopener noreferrer">${emojiHtml}<span>${escapeHtml(btn.label || "Открыть")}</span><span aria-hidden="true">↗</span></a>`;
+}
+
+function renderComponentsHtml(components, post, ctx, { eagerFirst = false } = {}) {
+    if (!Array.isArray(components) || components.length === 0) return "";
+    let usedEager = !eagerFirst;
+
+    const renderList = list =>
+        (list || [])
+            .map(comp => {
+                if (!comp) return "";
+
+                if (comp.type === 17) {
+                    const accent = embedColorHex(comp.accentColor);
+                    const style = accent ? ` style="--dc-accent:${accent}"` : "";
+                    const accentCls = accent ? "" : " no-accent";
+                    const inner = renderList(comp.components);
+                    if (!inner) return "";
+                    return `<div class="dc-v2-container${accentCls}${comp.spoiler ? " is-spoiler" : ""}"${style}>${inner}</div>`;
+                }
+
+                if (comp.type === 9) {
+                    const textHtml = renderList(comp.components);
+                    let accHtml = "";
+                    if (comp.accessory?.type === 11 && comp.accessory.media?.src) {
+                        const m = comp.accessory.media;
+                        const src = `${ctx.assetPrefix}${m.src.replace(/^\/+/, "")}`;
+                        const alt = comp.accessory.description ? escapeHtml(comp.accessory.description) : "Миниатюра";
+                        const dims = m.width && m.height ? ` width="${m.width}" height="${m.height}"` : "";
+                        const sp = comp.accessory.spoiler ? " is-media-spoiler" : "";
+                        accHtml = `<button type="button" class="news-media-btn dc-v2-thumb${sp}" data-lightbox-src="${escapeHtml(src)}" data-lightbox-alt="${alt}" aria-label="Увеличить изображение">
+                            <img src="${escapeHtml(src)}"${dims} alt="${alt}" loading="lazy" decoding="async" />
+                        </button>`;
+                    } else if (comp.accessory?.type === 2 && comp.accessory.url) {
+                        accHtml = renderLinkButtonHtml(comp.accessory, ctx);
+                    }
+                    return `<div class="dc-v2-section">
+                        <div class="dc-v2-section-body">${textHtml}</div>
+                        ${accHtml ? `<div class="dc-v2-section-acc">${accHtml}</div>` : ""}
+                    </div>`;
+                }
+
+                if (comp.type === 10) {
+                    const html = renderDiscordMarkdown(comp.content, ctx);
+                    return html ? `<div class="news-prose">${html}</div>` : "";
+                }
+
+                if (comp.type === 11 && comp.media?.src) {
+                    const m = comp.media;
+                    const src = `${ctx.assetPrefix}${m.src.replace(/^\/+/, "")}`;
+                    const alt = comp.description ? escapeHtml(comp.description) : "Изображение";
+                    const dims = m.width && m.height ? ` width="${m.width}" height="${m.height}"` : "";
+                    return `<button type="button" class="news-media-btn dc-v2-thumb${comp.spoiler ? " is-media-spoiler" : ""}" data-lightbox-src="${escapeHtml(src)}" data-lightbox-alt="${alt}">
+                        <img src="${escapeHtml(src)}"${dims} alt="${alt}" loading="lazy" decoding="async" />
+                    </button>`;
+                }
+
+                if (comp.type === 12 && Array.isArray(comp.items)) {
+                    const useEager = !usedEager;
+                    usedEager = true;
+                    return renderMediaCollectionHtml(comp.items, post, ctx.assetPrefix, { eagerFirst: useEager });
+                }
+
+                if (comp.type === 13) {
+                    const sizeText = comp.size ? ` · ${formatBytes(comp.size)}` : "";
+                    return `<div class="news-files"><a class="news-file-chip" href="${escapeHtml(post.discordUrl)}" target="_blank" rel="noopener noreferrer">
+                        <span class="news-file-ic" aria-hidden="true">📎</span>
+                        <span class="news-file-meta">
+                            <strong>${escapeHtml(comp.filename || "Файл")}</strong>
+                            <small>Файл в Discord${escapeHtml(sizeText)} ↗</small>
+                        </span>
+                    </a></div>`;
+                }
+
+                if (comp.type === 14) {
+                    const spClass = comp.spacing === 2 ? "sp-2" : "sp-1";
+                    return comp.divider !== false
+                        ? `<hr class="dc-v2-sep ${spClass}" />`
+                        : `<div class="dc-v2-spacer ${spClass}" aria-hidden="true"></div>`;
+                }
+
+                if (comp.type === 1 && Array.isArray(comp.buttons) && comp.buttons.length > 0) {
+                    return `<div class="dc-v2-actions">${comp.buttons.map(b => renderLinkButtonHtml(b, ctx)).join("")}</div>`;
+                }
+
+                return "";
+            })
+            .filter(Boolean)
+            .join("\n");
+
+    const rendered = renderList(components);
+    return rendered ? `<div class="dc-v2-root">${rendered}</div>` : "";
+}
+
+function findFirstComponentImage(components = []) {
+    let fallbackThumb = null;
+    const walk = list => {
+        for (const c of list || []) {
+            if (!c) continue;
+            if (c.type === 12 && Array.isArray(c.items)) {
+                const img = c.items.find(it => it.kind === "image" && it.src);
+                if (img) return { src: img.src, width: img.width, height: img.height };
+            }
+            if (!fallbackThumb) {
+                if (c.type === 11 && c.media?.src) fallbackThumb = { src: c.media.src, width: c.media.width, height: c.media.height };
+                else if (c.accessory?.type === 11 && c.accessory.media?.src) {
+                    fallbackThumb = { src: c.accessory.media.src, width: c.accessory.media.width, height: c.accessory.media.height };
+                }
+            }
+            if (Array.isArray(c.components)) {
+                const nested = walk(c.components);
+                if (nested) return nested;
+            }
+        }
+        return null;
+    };
+    return walk(components) || fallbackThumb;
+}
+
 function renderAuthorAvatar(post, assetPrefix) {
     if (post.author?.avatar) {
         return `<img class="news-avatar" src="${escapeHtml(assetPrefix + post.author.avatar)}" width="40" height="40" alt="" loading="lazy" decoding="async" />`;
@@ -188,57 +326,88 @@ function renderAuthorAvatar(post, assetPrefix) {
     return `<span class="news-avatar news-avatar-fallback" aria-hidden="true">${letter}</span>`;
 }
 
-function renderPostCard(post, ctx, siteUrl, { eagerFirst = false } = {}) {
+function renderCardHeaderHtml(post, ctx, siteUrl, { isSingle = false } = {}) {
+    const assetPrefix = isSingle ? "../../" : ctx.assetPrefix;
     const postRelUrl = `./${post.id}/`;
     const postAbsUrl = `${siteUrl}/news/${post.id}/`;
     const dateMsk = formatMskDate(post.timestamp, { includeTime: true });
-    const bodyHtml = renderDiscordMarkdown(post.content, ctx);
-    const embedsHtml = renderEmbedsHtml(post, ctx);
-    const mediaHtml = renderAttachmentsHtml(post, ctx.assetPrefix, { eagerFirst });
     const editedBadge = post.editedTimestamp ? ` <span class="news-edited" title="Изменено">(изм.)</span>` : "";
     const forwardedBadge = post.forwarded ? `<span class="news-forwarded">Переслано</span>` : "";
 
-    return `<article class="news-card" data-id="${escapeHtml(post.id)}" data-category="${escapeHtml(post.category)}">
-    <header class="news-card-head">
+    const tagHtml = isSingle
+        ? `<a class="news-tag tag-${escapeHtml(post.category)}" href="../?tag=${escapeHtml(post.category)}" title="Показать только: ${escapeHtml(post.categoryLabel)}">
+               <span class="news-tag-dot" aria-hidden="true"></span>
+               <span>${escapeHtml(post.categoryLabel)}</span>
+           </a>`
+        : `<button type="button" class="news-tag tag-${escapeHtml(post.category)}" data-filter-tag="${escapeHtml(post.category)}" title="Показать только: ${escapeHtml(post.categoryLabel)}">
+               <span class="news-tag-dot" aria-hidden="true"></span>
+               <span>${escapeHtml(post.categoryLabel)}</span>
+           </button>`;
+
+    const dateHtml = isSingle
+        ? `<span class="news-date-link">
+               <time datetime="${escapeHtml(post.timestamp)}" data-post-time>${escapeHtml(dateMsk)}</time>${editedBadge}
+           </span>`
+        : `<a class="news-date-link" href="${escapeHtml(postRelUrl)}" title="Открыть страницу новости">
+               <time datetime="${escapeHtml(post.timestamp)}" data-post-time>${escapeHtml(dateMsk)}</time>${editedBadge}
+           </a>`;
+
+    const openBtnHtml = isSingle ? "" : `<a class="news-action-btn" href="${escapeHtml(postRelUrl)}">Открыть</a>`;
+    const copyLabel = isSingle ? "Скопировать ссылку" : "Ссылка";
+    const discordLabel = isSingle ? "Открыть в Discord" : "Discord";
+
+    return `<header class="news-card-head">
         <div class="news-author">
-            ${renderAuthorAvatar(post, ctx.assetPrefix)}
+            ${renderAuthorAvatar(post, assetPrefix)}
             <div class="news-author-meta">
                 <span class="news-author-name">${escapeHtml(post.author?.name || "ASTRUM")}</span>
-                <a class="news-date-link" href="${escapeHtml(postRelUrl)}" title="Открыть страницу новости">
-                    <time datetime="${escapeHtml(post.timestamp)}" data-post-time>${escapeHtml(dateMsk)}</time>${editedBadge}
+                ${dateHtml}
+            </div>
+        </div>
+        <div class="news-head-controls">
+            ${forwardedBadge}
+            ${tagHtml}
+            <div class="news-card-actions">
+                ${openBtnHtml}
+                <button type="button" class="news-action-btn news-copy-btn" data-copy-url="${escapeHtml(postAbsUrl)}" aria-label="Скопировать ссылку на новость">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    <span>${copyLabel}</span>
+                </button>
+                <a class="news-action-btn news-discord-btn" href="${escapeHtml(post.discordUrl)}" target="_blank" rel="noopener noreferrer" title="Открыть оригинал в Discord">
+                    <span>${discordLabel}</span>
+                    <span aria-hidden="true">↗</span>
                 </a>
             </div>
         </div>
-        ${forwardedBadge}
-    </header>
+    </header>`;
+}
+
+function renderPostCard(post, ctx, siteUrl, { eagerFirst = false } = {}) {
+    const bodyHtml = renderDiscordMarkdown(post.content, ctx);
+    const componentsHtml = renderComponentsHtml(post.components, post, ctx, { eagerFirst });
+    const embedsHtml = renderEmbedsHtml(post, ctx);
+    const mediaHtml = renderAttachmentsHtml(post, ctx.assetPrefix, { eagerFirst: eagerFirst && !componentsHtml });
+
+    return `<article class="news-card" data-id="${escapeHtml(post.id)}" data-category="${escapeHtml(post.category)}">
+    ${renderCardHeaderHtml(post, ctx, siteUrl, { isSingle: false })}
     <div class="news-card-body">
         ${bodyHtml ? `<div class="news-prose">${bodyHtml}</div>` : ""}
+        ${componentsHtml}
         ${embedsHtml}
         ${mediaHtml}
     </div>
-    <footer class="news-card-foot">
-        <div class="news-card-tags">
-            <button type="button" class="news-tag tag-${escapeHtml(post.category)}" data-filter-tag="${escapeHtml(post.category)}" title="Показать только: ${escapeHtml(post.categoryLabel)}">
-                <span class="news-tag-dot" aria-hidden="true"></span>
-                <span>${escapeHtml(post.categoryLabel)}</span>
-            </button>
-        </div>
-        <div class="news-card-actions">
-            <a class="news-action-btn" href="${escapeHtml(postRelUrl)}">Открыть</a>
-            <button type="button" class="news-action-btn news-copy-btn" data-copy-url="${escapeHtml(postAbsUrl)}" aria-label="Скопировать ссылку на новость">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                <span>Ссылка</span>
-            </button>
-            <a class="news-action-btn news-discord-btn" href="${escapeHtml(post.discordUrl)}" target="_blank" rel="noopener noreferrer" title="Открыть оригинал в Discord">
-                <span>Discord</span>
-                <span aria-hidden="true">↗</span>
-            </a>
-        </div>
-    </footer>
 </article>`;
 }
 
-function buildHeadCommon({ title, desc, canonical, ogType = "website", ogImage, jsonLd, rootPrefix }) {
+function buildHeadCommon({ title, desc, canonical, ogType = "website", ogImage, ogWidth, ogHeight, ogAlt, jsonLd, rootPrefix }) {
+    const ogDimsHtml = [
+        ogWidth ? `<meta property="og:image:width" content="${ogWidth}" />` : "",
+        ogHeight ? `<meta property="og:image:height" content="${ogHeight}" />` : "",
+        ogAlt ? `<meta property="og:image:alt" content="${escapeHtml(ogAlt)}" />` : "",
+    ]
+        .filter(Boolean)
+        .join("\n        ");
+
     return `<!doctype html>
 <html lang="ru-RU" data-sky="night">
     <head>
@@ -248,6 +417,7 @@ function buildHeadCommon({ title, desc, canonical, ogType = "website", ogImage, 
         <meta name="description" content="${escapeHtml(desc)}" />
         <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
         <link rel="canonical" href="${escapeHtml(canonical)}" />
+        <link rel="alternate" type="text/markdown" href="${rootPrefix}llms.txt" title="ASTRUM — LLM Context" />
         <meta property="og:type" content="${escapeHtml(ogType)}" />
         <meta property="og:site_name" content="ASTRUM" />
         <meta property="og:locale" content="ru_RU" />
@@ -255,6 +425,7 @@ function buildHeadCommon({ title, desc, canonical, ogType = "website", ogImage, 
         <meta property="og:description" content="${escapeHtml(desc)}" />
         <meta property="og:url" content="${escapeHtml(canonical)}" />
         <meta property="og:image" content="${escapeHtml(ogImage)}" />
+        ${ogDimsHtml}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="${escapeHtml(title)}" />
         <meta name="twitter:description" content="${escapeHtml(desc)}" />
@@ -295,6 +466,67 @@ const LIGHTBOX_AND_TOAST_HTML = `
         </div>
         <div class="toast" id="toast" role="status" aria-live="polite"></div>`;
 
+function renderHomeNewsSection(posts) {
+    const latest = posts.slice(0, 3);
+    const total = posts.length;
+
+    const cardsHtml =
+        latest.length > 0
+            ? `<div class="home-news-grid">
+                        ${latest
+                            .map(p => {
+                                const dateShort = formatMskDate(p.timestamp, { includeTime: false });
+                                let bodyPreview = p.plainContent || "";
+                                if (p.title && bodyPreview.toLowerCase().startsWith(p.title.toLowerCase())) {
+                                    bodyPreview = bodyPreview.slice(p.title.length).replace(/^[\s.:;—–-]+/, "");
+                                }
+                                const previewText = trimExcerpt(
+                                    bodyPreview || `${p.categoryLabel} сервера Minecraft ASTRUM — подробности внутри новости.`,
+                                    170,
+                                );
+                                return `<a class="home-news-card" href="news/${escapeHtml(p.id)}/">
+                            <div class="home-news-top">
+                                <span class="home-news-tag tag-${escapeHtml(p.category)}"><i></i><span>${escapeHtml(p.categoryLabel)}</span></span>
+                                <span class="home-news-date">${escapeHtml(dateShort)}</span>
+                            </div>
+                            <h3>${escapeHtml(p.title)}</h3>
+                            <p>${escapeHtml(previewText)}</p>
+                            <div class="home-news-foot">
+                                <span class="home-news-author">${escapeHtml(p.author?.name || "ASTRUM")}</span>
+                                <span class="home-news-more">Читать <span aria-hidden="true">→</span></span>
+                            </div>
+                        </a>`;
+                            })
+                            .join("\n                        ")}
+                    </div>`
+            : "";
+
+    return `${cardsHtml}
+                    <div class="wiki-strip">
+                        <div class="wiki-strip-copy">
+                            <strong>Все обновления, пресса и ивенты сервера</strong>
+                            <span>${total > 0 ? `В архиве уже ${total} публикаций из Discord — с фильтром по категориям и поиском.` : "Свежие посты из новостных каналов Discord обновляются автоматически."}</span>
+                        </div>
+                        <div class="wiki-strip-links">
+                            <a class="btn btn-main btn-sm" href="news/">Перейти в новости →</a>
+                            <a class="wiki-chip" href="news/?tag=news">Новости</a>
+                            <a class="wiki-chip" href="news/?tag=press">Пресса</a>
+                            <a class="wiki-chip" href="news/?tag=events">Ивенты</a>
+                        </div>
+                    </div>`;
+}
+
+function updateHomeNewsBlock(posts) {
+    const indexPath = join(root, "index.html");
+    if (!existsSync(indexPath)) return;
+    const html = readFileSync(indexPath, "utf8");
+    if (!html.includes("<!-- LAYOUT:HOME_NEWS -->")) return;
+    const updated = replaceSection(html, "HOME_NEWS", renderHomeNewsSection(posts));
+    if (updated !== html) {
+        writeFileSync(indexPath, updated);
+    }
+}
+
 export function buildNews() {
     const SITE = getSiteUrl();
     const headerTpl = readFileSync(join(root, "layout", "header.html"), "utf8").replace(/\r\n/g, "\n");
@@ -322,8 +554,11 @@ export function buildNews() {
         const plainContent = discordToPlainText(
             [
                 p.content || "",
-                ...(p.embeds || []).flatMap(e => [e.title, e.description, ...(e.fields || []).map(f => `${f.name} ${f.value}`)]),
-            ].join(" "),
+                collectComponentsText(p.components),
+                ...(p.embeds || []).flatMap(e => [e.title, e.description, ...(e.fields || []).map(f => `${f.name}\n${f.value}`)]),
+            ]
+                .filter(Boolean)
+                .join("\n"),
             listCtx,
         );
         const excerpt = trimExcerpt(plainContent || `${categoryLabel} сервера Minecraft ASTRUM.`, 160);
@@ -422,6 +657,9 @@ export function buildNews() {
         desc: "Свежие новости ванильного сервера Minecraft ASTRUM: объявления администрации, серверная пресса и анонсы ивентов из Discord.",
         canonical: `${SITE}/news/`,
         ogImage: `${SITE}/assets/og.jpg`,
+        ogWidth: 1200,
+        ogHeight: 630,
+        ogAlt: "ASTRUM — новости сервера Minecraft, пресса и ивенты",
         jsonLd: listLd,
         rootPrefix: "../",
     })}
@@ -498,11 +736,14 @@ export function buildNews() {
         const olderPost = i < posts.length - 1 ? posts[i + 1] : null;
         const postCanonical = `${SITE}/news/${post.id}/`;
 
-        const firstImage =
-            (post.attachments || []).find(a => a.type === "image" && a.src)?.src ||
-            (post.embeds || []).find(e => e.image?.src)?.image?.src ||
-            "";
-        const ogImage = firstImage ? `${SITE}/${firstImage.replace(/^\/+/, "")}` : `${SITE}/assets/og.jpg`;
+        const attImg = (post.attachments || []).find(a => a.type === "image" && a.src);
+        const compImg = findFirstComponentImage(post.components);
+        const embImg = (post.embeds || []).find(e => e.image?.src)?.image;
+        const chosenImg = attImg || compImg || embImg || null;
+        const ogImage = chosenImg?.src ? `${SITE}/${chosenImg.src.replace(/^\/+/, "")}` : `${SITE}/assets/og.jpg`;
+        const ogWidth = chosenImg?.src ? chosenImg.width || undefined : 1200;
+        const ogHeight = chosenImg?.src ? chosenImg.height || undefined : 630;
+        const authorName = post.author?.name || "ASTRUM";
 
         const articleLd = JSON.stringify({
             "@context": "https://schema.org",
@@ -520,8 +761,8 @@ export function buildNews() {
                     articleSection: post.categoryLabel,
                     image: ogImage,
                     author: {
-                        "@type": "Person",
-                        name: post.author?.name || "ASTRUM",
+                        "@type": authorName === "ASTRUM" ? "Organization" : "Person",
+                        name: authorName,
                     },
                     publisher: {
                         "@type": "Organization",
@@ -542,10 +783,10 @@ export function buildNews() {
             ],
         });
 
-        const dateMsk = formatMskDate(post.timestamp, { includeTime: true });
         const bodyHtml = renderDiscordMarkdown(post.content, articleCtx);
+        const componentsHtml = renderComponentsHtml(post.components, post, articleCtx, { eagerFirst: true });
         const embedsHtml = renderEmbedsHtml(post, articleCtx);
-        const mediaHtml = renderAttachmentsHtml(post, "../../", { eagerFirst: true });
+        const mediaHtml = renderAttachmentsHtml(post, "../../", { eagerFirst: !componentsHtml });
 
         const prevNextHtml =
             newerPost || olderPost
@@ -575,6 +816,9 @@ export function buildNews() {
             canonical: postCanonical,
             ogType: "article",
             ogImage,
+            ogWidth,
+            ogHeight,
+            ogAlt: post.title,
             jsonLd: articleLd,
             rootPrefix: "../../",
         })}
@@ -586,52 +830,29 @@ export function buildNews() {
         <main class="news-page news-single-page">
             <div class="wrap">
                 <div class="news-single-wrap">
-                    <div class="news-breadcrumbs">
-                        <a href="../" class="news-back-link">← Все новости</a>
-                        <span aria-hidden="true">/</span>
-                        <a href="../?tag=${escapeHtml(post.category)}" class="news-crumb-tag tag-${escapeHtml(post.category)}">${escapeHtml(post.categoryLabel)}</a>
-                    </div>
+                    <nav class="news-breadcrumbs" aria-label="Навигация по разделу новостей">
+                        <a href="../" class="news-back-btn">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                            <span>Все новости</span>
+                        </a>
+                        <a href="../?tag=${escapeHtml(post.category)}" class="news-crumb-btn tag-${escapeHtml(post.category)}" title="Показать все посты из категории «${escapeHtml(post.categoryLabel)}»">
+                            <span class="news-tag-dot" aria-hidden="true"></span>
+                            <span>${escapeHtml(post.categoryLabel)}</span>
+                            <svg class="news-crumb-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                        </a>
+                    </nav>
 
                     <article class="news-card news-article">
-                        <header class="news-card-head">
-                            <div class="news-author">
-                                ${renderAuthorAvatar(post, "../../")}
-                                <div class="news-author-meta">
-                                    <span class="news-author-name">${escapeHtml(post.author?.name || "ASTRUM")}</span>
-                                    <span class="news-date-link">
-                                        <time datetime="${escapeHtml(post.timestamp)}" data-post-time>${escapeHtml(dateMsk)}</time>${post.editedTimestamp ? ' <span class="news-edited">(изм.)</span>' : ""}
-                                    </span>
-                                </div>
-                            </div>
-                            ${post.forwarded ? '<span class="news-forwarded">Переслано</span>' : ""}
-                        </header>
+                        ${renderCardHeaderHtml(post, articleCtx, SITE, { isSingle: true })}
 
                         <h1 class="news-article-title sr-only">${escapeHtml(post.title)}</h1>
 
                         <div class="news-card-body">
                             ${bodyHtml ? `<div class="news-prose">${bodyHtml}</div>` : ""}
+                            ${componentsHtml}
                             ${embedsHtml}
                             ${mediaHtml}
                         </div>
-
-                        <footer class="news-card-foot">
-                            <div class="news-card-tags">
-                                <a class="news-tag tag-${escapeHtml(post.category)}" href="../?tag=${escapeHtml(post.category)}">
-                                    <span class="news-tag-dot" aria-hidden="true"></span>
-                                    <span>${escapeHtml(post.categoryLabel)}</span>
-                                </a>
-                            </div>
-                            <div class="news-card-actions">
-                                <button type="button" class="news-action-btn news-copy-btn" data-copy-url="${escapeHtml(postCanonical)}">
-                                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                                    <span>Скопировать ссылку</span>
-                                </button>
-                                <a class="news-action-btn news-discord-btn" href="${escapeHtml(post.discordUrl)}" target="_blank" rel="noopener noreferrer">
-                                    <span>Открыть в Discord</span>
-                                    <span aria-hidden="true">↗</span>
-                                </a>
-                            </div>
-                        </footer>
                     </article>
 
                     ${prevNextHtml}
@@ -654,6 +875,8 @@ export function buildNews() {
         mkdirSync(postDir, { recursive: true });
         writeFileSync(join(postDir, "index.html"), pageHtml);
     }
+
+    updateHomeNewsBlock(posts);
 
     console.log(`Новости: ${posts.length} постов · ${SITE}/news/`);
     return posts;
