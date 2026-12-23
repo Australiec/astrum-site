@@ -3,8 +3,8 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>404 — Страница не найдена | ASTRUM</title>
-        <meta name="description" content="Страница не найдена на сайте ванильного сервера Майнкрафт ASTRUM. Перейдите на главную, карту мира или в вики." />
+        <title>404 — Страница не найдена | ALTRUM</title>
+        <meta name="description" content="Страница не найдена на сайте ванильного сервера Майнкрафт ALTRUM (ранее ASTRUM). Перейдите на главную, карту мира или в вики." />
         <meta name="robots" content="noindex, nofollow" />
         <meta name="theme-color" content="#010101" />
         <meta name="color-scheme" content="dark light" />
@@ -16,7 +16,7 @@
             (function () {
                 var s = null;
                 try {
-                    s = localStorage.getItem("astrum-sky");
+                    s = localStorage.getItem("altrum-sky");
                 } catch (e) {}
                 if (s !== "night" && s !== "day") {
                     s = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "day" : "night";
@@ -319,7 +319,7 @@
                     <code class="err-path" id="err-path" hidden></code>
                 </div>
                 <div class="err-code" id="err-code">404</div>
-                <h1 id="err-title">Такой страницы нет в мире ASTRUM</h1>
+                <h1 id="err-title">Такой страницы нет в мире ALTRUM</h1>
                 <p class="err-desc" id="err-desc">
                     Возможно, ссылка устарела, страница переехала в другой раздел вики или адрес набран с опечаткой. Вернитесь на главную или выберите нужный раздел ниже.
                 </p>
@@ -327,13 +327,13 @@
                 <div class="err-actions">
                     <a class="btn btn-main" href="/">На главную →</a>
                     <button type="button" class="btn btn-ghost" id="btn-back">← Назад</button>
-                    <button type="button" class="btn btn-ghost" id="btn-ip">IP: astrums.pro</button>
+                    <button type="button" class="btn btn-ghost" id="btn-ip">IP: altrum.pro</button>
                 </div>
 
                 <div class="err-links">
                     <a class="err-tile" href="/wiki/how-play/">
                         <strong>Как начать играть <span>→</span></strong>
-                        <small>Вход без заявок и лицензии на Java 1.21–26.3 (основная 26.2)</small>
+                        <small>Вход без заявок и лицензии на Java 1.21–26.4.1 (основная 26.4)</small>
                     </a>
                     <a class="err-tile" href="/wiki/">
                         <strong>База знаний (Вики) <span>→</span></strong>
@@ -354,12 +354,13 @@
 
         <script src="/assets/fx.js" defer></script>
         <script src="/assets/site-header.js" defer></script>
+        <script src="/assets/rebrand-notice.js" defer></script>
         <script>
             (function () {
                 const ERRORS = {
                     "400": ["Некорректный запрос", "Неверный формат запроса", "Похоже, адрес запроса сформирован с ошибкой. Попробуйте открыть нужный раздел с главной страницы."],
                     "403": ["Доступ закрыт", "Нет доступа к этой странице", "Эта страница или папка закрыта для просмотра. Выберите один из открытых разделов сайта ниже."],
-                    "404": ["Чанк не загрузился", "Такой страницы нет в мире ASTRUM", "Возможно, ссылка устарела, страница переехала в другой раздел вики или адрес набран с опечаткой. Вернитесь на главную или выберите нужный раздел ниже."],
+                    "404": ["Чанк не загрузился", "Такой страницы нет в мире ALTRUM", "Возможно, ссылка устарела, страница переехала в другой раздел вики или адрес набран с опечаткой. Вернитесь на главную или выберите нужный раздел ниже."],
                     "429": ["Слишком быстро", "Слишком много запросов", "Вы отправляли запросы слишком часто. Подождите несколько секунд и обновите страницу."],
                     "500": ["Сбой на стороне сервера", "Внутренняя ошибка сервера", "Что-то пошло не так при обработке запроса. Попробуйте обновить страницу через минуту или зайдите позже."],
                     "502": ["Ошибка шлюза", "Временный сбой соединения", "Сервер сейчас не ответил вовремя. Попробуйте обновить страницу чуть позже."],
@@ -375,7 +376,7 @@
                     document.getElementById("err-badge").textContent = info[0];
                     document.getElementById("err-title").textContent = info[1];
                     document.getElementById("err-desc").textContent = info[2];
-                    document.title = code + " — " + info[1] + " | ASTRUM";
+                    document.title = code + " — " + info[1] + " | ALTRUM";
                 }
 
                 const pathEl = document.getElementById("err-path");
@@ -396,7 +397,7 @@
                 const toast = document.getElementById("toast");
                 let toastTimer;
                 document.getElementById("btn-ip").addEventListener("click", async function () {
-                    const ip = "astrums.pro";
+                    const ip = "altrum.pro";
                     let copied = false;
                     try {
                         await navigator.clipboard.writeText(ip);
@@ -412,7 +413,7 @@
                         } catch {}
                         t.remove();
                     }
-                    toast.textContent = copied ? "IP astrums.pro скопирован — до встречи в игре" : "IP сервера: astrums.pro";
+                    toast.textContent = copied ? "IP altrum.pro скопирован — до встречи в игре" : "IP сервера: altrum.pro";
                     toast.classList.add("show");
                     clearTimeout(toastTimer);
                     toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);

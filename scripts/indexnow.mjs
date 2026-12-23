@@ -5,7 +5,7 @@
  * Использование:
  *   node scripts/indexnow.mjs                        # Отправить изменённые по git файлы
  *   node scripts/indexnow.mjs --all                  # Отправить все страницы из sitemap.xml
- *   node scripts/indexnow.mjs https://astrums.pro/... # Отправить конкретные URL
+ *   node scripts/indexnow.mjs https://altrum.pro/... # Отправить конкретные URL
  */
 
 import { execSync } from "node:child_process";
@@ -27,7 +27,7 @@ function getSiteUrl() {
         const cname = readFileSync(join(root, "CNAME"), "utf8").trim();
         if (cname) return `https://${cname}`.replace(/\/$/, "");
     } catch {}
-    return "https://astrums.pro";
+    return "https://altrum.pro";
 }
 
 // 2. Определение ключа IndexNow
@@ -213,7 +213,7 @@ async function submitIndexNow(endpoint, host, key, keyLocation, urlList) {
             method: "POST",
             headers: {
                 "Content-Type": "application/json; charset=utf-8",
-                "User-Agent": "IndexNow-AstrumPro/1.0",
+                "User-Agent": "IndexNow-AltrumPro/1.0",
             },
             body: JSON.stringify(payload),
         });

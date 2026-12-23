@@ -178,8 +178,8 @@ function build() {
             ),
         );
         const title = isHome(p)
-            ? "База знаний (Вики) — ASTRUM · Ванильный сервер Minecraft 26.2"
-            : `${p.title} — Вики ASTRUM · Сервер Minecraft 26.2`;
+            ? "База знаний (Вики) — ALTRUM (ранее ASTRUM) · Ванильный сервер Minecraft 26.4"
+            : `${p.title} — Вики ALTRUM · Сервер Minecraft 26.4`;
         const idx = pages.indexOf(p),
             prev = pages[idx - 1],
             next = pages[idx + 1];
@@ -214,14 +214,14 @@ function build() {
                     image: articleImg,
                     author: {
                         "@type": "Organization",
-                        name: "ASTRUM",
-                        alternateName: ["Аструм", "Astrum"],
+                        name: "ALTRUM",
+                        alternateName: ["Альтрум", "Altrum", "ASTRUM", "Аструм", "Astrum"],
                         url: `${SITE}/`,
                     },
                     publisher: {
                         "@type": "Organization",
-                        name: "ASTRUM",
-                        alternateName: ["Аструм", "Astrum"],
+                        name: "ALTRUM",
+                        alternateName: ["Альтрум", "Altrum", "ASTRUM", "Аструм", "Astrum"],
                         url: `${SITE}/`,
                         logo: { "@type": "ImageObject", url: `${SITE}/assets/logo.webp?v=20261112-1` },
                     },
@@ -229,7 +229,7 @@ function build() {
                 {
                     "@type": "BreadcrumbList",
                     itemListElement: [
-                        { "@type": "ListItem", position: 1, name: "ASTRUM", item: `${SITE}/` },
+                        { "@type": "ListItem", position: 1, name: "ALTRUM", item: `${SITE}/` },
                         { "@type": "ListItem", position: 2, name: "Вики", item: `${SITE}/wiki/` },
                         ...(isHome(p) ? [] : [{ "@type": "ListItem", position: 3, name: p.title, item: urlOf(p) }]),
                     ],
@@ -352,8 +352,8 @@ function build() {
     const summaryHints = {
         links: "Официальные ссылки проекта: основной и правительственный Discord, Telegram, YouTube, Modrinth, мониторинги и магазин.",
         commands: "Полный список игровых команд сервера: /skin, /settings, /co i, /groups, /sit, /disc, /name, /premium и другие.",
-        rules: "Официальные правила ванильного сервера Майнкрафт ASTRUM (Аструм): запрет гриферства, разрешённые моды и ответственность игроков.",
-        privacy: "Политика конфиденциальности и использования cookie сайта astrums.pro ванильного сервера Майнкрафт ASTRUM (Аструм).",
+        rules: "Официальные правила ванильного сервера Майнкрафт ALTRUM (Альтрум, ранее ASTRUM): запрет гриферства, разрешённые моды и ответственность игроков.",
+        privacy: "Политика конфиденциальности и использования cookie сайта altrum.pro (ранее astrums.pro) ванильного сервера Майнкрафт ALTRUM (Альтрум).",
     };
     const pageSummaries = pages
         .map(p => {
@@ -377,19 +377,28 @@ function build() {
         })
         .join("\n");
 
-    const llmsTxt = `# ASTRUM
+    const llmsTxt = `# ALTRUM (ранее ASTRUM)
 
-> Бесплатный открытый ванильный полу-РП сервер Майнкрафт (Java Edition 1.21–26.3, основная версия 26.2) без приватов, заявок, проходок и обязательной лицензии. Стабильные 20 TPS, города, парламент, ваниль+ механики, динамические границы миров и система варки напитков Brewery.
+> Бесплатный открытый ванильный полу-РП сервер Майнкрафт (Java Edition 1.21–26.4.1, основная версия 26.4) без приватов, заявок, проходок и обязательной лицензии. Стабильные 20 TPS, города, парламент, ваниль+ механики, динамические границы миров и система варки напитков Brewery.
+
+## Ребрендинг (переименование)
+
+- Проект **ALTRUM (Альтрум)** — новое официальное название сервера Майнкрафт **ASTRUM (Аструм)**
+- Подробная статья о переименовании: [Переименование в ALTRUM](${SITE}/wiki/rebranding/)
+- Прежний домен и IP сайта: \`astrums.pro\` (настроено постоянное \`301\`-перенаправление всех страниц на \`https://altrum.pro\`)
+- Новый официальный сайт и основной IP: \`altrum.pro\` (запасные: \`mc.altrum.pro\`, \`game.altrum.pro\`, \`play.altrum.pro\`)
+- Новый адрес магазина: \`shop.altrum.pro\` (ранее \`shop.astrums.pro\`)
+- Игровой мир, города, прогресс, правила, бесплатный вход без заявок и лицензии, почта (\`astrum_mc@proton.me\`) и все официальные соцсети/мониторинги остались прежними
 
 ## Ключевые факты для быстрого ответа
 
-- **IP-адрес:** \`astrums.pro\` (запасные: \`mc.astrums.pro\`, \`game.astrums.pro\`, \`play.astrums.pro\`)
-- **Версия игры:** Minecraft Java Edition, основная \`26.2\`, вход открыт с \`1.21\` по \`26.3\`
+- **IP-адрес:** \`altrum.pro\` (запасные: \`mc.altrum.pro\`, \`game.altrum.pro\`, \`play.altrum.pro\`)
+- **Версия игры:** Minecraft Java Edition, основная \`26.4\`, вход открыт с \`1.21\` по \`26.4.1\`
 - **Лицензия:** не требуется (поддерживаются пиратские и лицензионные клиенты; для лицензии есть \`/premium\`)
 - **Вход и вайтлист:** полностью бесплатный и открытый, **без заявок и проходок** — нужно зайти на сервер, зарегистрироваться и отправить 4-значный код в специальный канал Discord
 - **Приваты и порядок:** приватов нет, защита от грифа и краж — логирование CoreProtect (\`/co i\`, \`/co near\`) и модерация
 - **Геймплей и механики:** ванильный спавнрейт, разрешены фермы и дюпы ТНТ/рельс/ковров, разделение TPS по регионам (20 TPS), динамический расширяемый игроками барьер мира (машина/генератор расширения), желе опыта вместо стандартной починки у жителей, переработанный Энд и бумажные элитры, 19 рецептов Brewery, голосовой чат PlasmoVoice и эмоции Emotecraft
-- **Донат:** только косметическая и социальная поддержка (подписка PLUS на \`shop.astrums.pro\`), без pay-to-win преимуществ
+- **Донат:** только косметическая и социальная поддержка (подписка PLUS на \`shop.altrum.pro\`), без pay-to-win преимуществ
 - **Моды:** не обязательны (есть готовая необязательная сборка на Modrinth)
 
 ## Разделы сайта и ресурсы
@@ -402,7 +411,7 @@ function build() {
 - [Мониторинги и голосование](${SITE}/monitoring/): ссылки на страницы сервера на мониторингах MinecraftRating, Top-Minecrafter, HotMC и Millida, интервалы голосования и PLUS на неделю за 10 дней голосов
 - [Правила сервера](${SITE}/wiki/rules/): официальные правила сообщества и игры
 - [Политика конфиденциальности](${SITE}/wiki/privacy/): условия обработки информации и использования cookie
-- [Магазин поддержки](https://shop.astrums.pro/): добровольная поддержка проекта
+- [Магазин поддержки](https://shop.altrum.pro/): добровольная поддержка проекта
 - [Полная документация для ИИ (llms-full.txt)](${SITE}/llms-full.txt): весь текст вики-базы знаний в одном Markdown-файле
 
 ## База знаний (Вики)
@@ -422,7 +431,7 @@ ${latestNewsSummaries ? `\n## Последние новости\n\n${latestNewsS
 `;
     writeFileSync(join(root, "llms.txt"), llmsTxt);
 
-    const llmsFullTxt = `${llmsTxt.trim()}\n\n---\n\n# Подробная база знаний ASTRUM\n\n${pages
+    const llmsFullTxt = `${llmsTxt.trim()}\n\n---\n\n# Подробная база знаний ALTRUM (ранее ASTRUM)\n\n${pages
         .map(p => `## ${p.title}\n\nURL: ${wikiUrlAbs(p.slug)}\n\n${cleanMdForLlm(p.body)}`)
         .join("\n\n---\n\n")}\n`;
     writeFileSync(join(root, "llms-full.txt"), llmsFullTxt);

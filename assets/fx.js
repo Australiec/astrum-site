@@ -11,8 +11,6 @@
   const PETALS = ['#ffb7d2', '#ff9cc2', '#ffd3e4', '#ff86b3'];
   let w = 0, h = 0, dpr = 1, petals = [], raf = 0, last = 0, wind = 0;
 
-  const isTransitioning = () => root.classList.contains('sky-circle') || root.classList.contains('sky-xfade');
-
   const petal = top => ({ x: rnd(-40, w), y: top ? rnd(-h, h) : rnd(-60, -10), s: rnd(5, 10), vy: rnd(.35, .9), vx: rnd(.15, .55),
     rot: rnd(0, 6.28), vr: rnd(-.03, .03), sw: rnd(0, 6.28), col: PETALS[(Math.random() * PETALS.length) | 0] });
 
@@ -42,16 +40,12 @@
   }
 
   function frame(now) {
-    if (isTransitioning()) {
-      raf = 0;
-      return;
-    }
     const dt = Math.min((now - last) / 16.7, 3) || 1; last = now;
     draw(now / 1000, dt);
     raf = requestAnimationFrame(frame);
   }
   const start = () => {
-    if (!raf && !calm && !document.hidden && !isTransitioning()) {
+    if (!raf && !calm && !document.hidden) {
       last = performance.now();
       raf = requestAnimationFrame(frame);
     }
@@ -62,18 +56,13 @@
   if (calm) {
     draw(0, 0);
   } else {
-    const kick = () => { if (!raf && !document.hidden && !isTransitioning()) start(); };
+    const kick = () => { if (!raf && !document.hidden) start(); };
     if ('requestIdleCallback' in window) requestIdleCallback(kick, { timeout: 600 });
     else setTimeout(kick, 180);
   }
   addEventListener('resize', () => { size(); if (calm) draw(0, 0); });
   document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
   new MutationObserver(() => {
-    if (calm) {
-      draw(0, 0);
-      return;
-    }
-    if (isTransitioning()) stop();
-    else start();
-  }).observe(root, { attributes: true, attributeFilter: ['data-sky', 'class'] });
+    if (calm) draw(0, 0);
+  }).observe(root, { attributes: true, attributeFilter: ['data-sky'] });
 })();

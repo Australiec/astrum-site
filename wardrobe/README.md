@@ -1,6 +1,6 @@
-# Гардероб скинов и плащей ASTRUM
+# Гардероб скинов и плащей ALTRUM
 
-Интерактивная 3D-примерочная скинов и официальных плащей Minecraft для проекта **ASTRUM** (`astrums.pro`), вдохновлённая гардеробом `sakeva.net/wardrobe`.
+Интерактивная 3D-примерочная скинов и официальных плащей Minecraft для проекта **ALTRUM** (`altrum.pro`, ранее ASTRUM), вдохновлённая гардеробом `sakeva.net/wardrobe`.
 
 ## Возможности
 
@@ -49,7 +49,7 @@
 3. Нажмите **Edit code**, вставьте содержимое файла `wardrobe/worker.js` и нажмите **Save and Deploy**.
 4. *(Опционально)* В настройках воркера (**Settings** → **Variables**):
    - `MINESKIN_API_KEY`: ваш API-ключ с [mineskin.org/apikey](https://mineskin.org/apikey) (для снятия общих лимитов).
-   - `ALLOWED_ORIGIN`: `https://astrums.pro` (или `*`).
+   - `ALLOWED_ORIGIN`: `https://altrum.pro` (или `*`).
 5. *(Опционально, для кэша)* В **Settings** → **Variables** → **KV Namespace Bindings** создайте KV-хранилище `SKIN_CACHE` и привяжите его к воркеру. Скины с одинаковым хэшем будут выдаваться мгновенно из Cloudflare KV без повторных обращений к MineSkin.
 6. В файле `wardrobe/app.js` (или глобально в `<script>`) укажите адрес вашего воркера:
    ```javascript

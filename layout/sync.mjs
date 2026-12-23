@@ -169,7 +169,7 @@ export function syncFaqSchema(html) {
             const faqIndex = ld["@graph"].findIndex(item => item["@type"] === "FAQPage");
             const newFaqObj = {
                 "@type": "FAQPage",
-                "@id": "https://astrums.pro/#faq",
+                "@id": "https://altrum.pro/#faq",
                 mainEntity: faqs,
             };
             if (faqIndex !== -1) {

@@ -1,6 +1,6 @@
 /* ==========================================================================
-   ASTRUM — Minecraft RGB & MiniMessage Generator
-   Фирменный визуальный стиль ASTRUM (как Гардероб / cartoon-polish)
+   ALTRUM — Minecraft RGB & MiniMessage Generator
+   Фирменный визуальный стиль ALTRUM (как Гардероб / cartoon-polish)
    ========================================================================== */
 
 /* 1. ПОДКЛЮЧЕНИЕ ШРИФТОВ */
@@ -39,7 +39,7 @@
   font-display: swap;
 }
 
-/* 2. ДИЗАЙН-ТОКЕНЫ: СВЕТЛАЯ ТЕМА ASTRUM */
+/* 2. ДИЗАЙН-ТОКЕНЫ: СВЕТЛАЯ ТЕМА ALTRUM */
 :root {
   color-scheme: light;
   --bg: #fff7fd;
@@ -66,7 +66,7 @@
   --mc-box-ink: #f8f1f8;
 }
 
-/* 3. ДИЗАЙН-ТОКЕНЫ: ТЁМНАЯ ТЕМА ASTRUM */
+/* 3. ДИЗАЙН-ТОКЕНЫ: ТЁМНАЯ ТЕМА ALTRUM */
 html[data-sky="night"] {
   color-scheme: dark;
   --bg: #010101;

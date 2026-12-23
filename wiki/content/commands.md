@@ -2,8 +2,8 @@
 id: commands
 title: Команды
 group: Нововведения
-order: 4
-description: Полный список игровых команд сервера Майнкрафт ASTRUM (Аструм): /skin, /settings, /co i, /groups, /sit, /disc, /name, /premium и другие.
+order: 5
+description: Полный список игровых команд сервера Майнкрафт ALTRUM (Альтрум): /skin, /settings, /co i, /groups, /sit, /disc, /name, /premium и другие.
 ---
 
 ## Основные

@@ -102,7 +102,7 @@
     sw.addEventListener('click', e => {
       const current = pendingSky || root.dataset.sky;
       const sky = current === 'night' ? 'day' : 'night';
-      try { localStorage.setItem('astrum-sky', sky); } catch {}
+      try { localStorage.setItem('altrum-sky', sky); } catch {}
       const hasPtr = e && e.detail > 0 && (e.clientX || e.clientY);
       const rect = sw.getBoundingClientRect();
       const origin = hasPtr ? { x: e.clientX, y: e.clientY } : { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
@@ -115,7 +115,7 @@
     if (mq.addEventListener) {
       mq.addEventListener('change', e => {
         try {
-          const saved = localStorage.getItem('astrum-sky');
+          const saved = localStorage.getItem('altrum-sky');
           if (saved === 'night' || saved === 'day') return;
         } catch {}
         transitionSky(e.matches ? 'day' : 'night', null);

@@ -1,5 +1,5 @@
 /**
- * Astrum RGB Generator - All 25 Birdflop Fonts (birdflop.com/resources/rgb)
+ * Altrum RGB Generator - All 25 Birdflop Fonts (birdflop.com/resources/rgb)
  * Полная коллекция шрифтов и наборов символов Unicode
  */
 (function (global) {

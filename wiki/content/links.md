@@ -4,8 +4,10 @@ title: Ссылки
 group: Начало
 order: 3
 cover: /assets/wiki/links.avif
-description: Официальные ссылки проекта ASTRUM (Аструм): Discord-серверы, Telegram-канал, YouTube, сборка модов на Modrinth, мониторинги и магазин.
+description: Официальные ссылки проекта ALTRUM (Альтрум, ранее ASTRUM): Discord-серверы, Telegram-канал, YouTube, сборка модов на Modrinth, мониторинги и магазин.
 ---
+
+> Сервер переименован из **ASTRUM (Аструм)** в **ALTRUM (Альтрум)** и переехал на `altrum.pro`. Почта и ссылки на соцсети, сборку и мониторинги остаются прежними. Подробнее — [«Переименование в ALTRUM»](#/rebranding).
 
 ## Полезные ссылки
 
@@ -16,9 +18,9 @@ description: Официальные ссылки проекта ASTRUM (Астр
 
 ### Основные ссылки
 
-- Покупка доната — [shop.astrums.pro](https://shop.astrums.pro)
+- Покупка доната — [shop.altrum.pro](https://shop.altrum.pro)
 - Сборка модов — [modrinth.com/modpack/astrum](https://modrinth.com/modpack/astrum)
-- Все мониторинги и голосование — [astrums.pro/monitoring](https://astrums.pro/monitoring/)
+- Все мониторинги и голосование — [altrum.pro/monitoring](https://altrum.pro/monitoring/)
 
 ### Мониторинги сервера
 

@@ -1,5 +1,5 @@
 /**
- * ASTRUM — Minecraft RGB & MiniMessage Gradient Generator
+ * ALTRUM — Minecraft RGB & MiniMessage Gradient Generator
  * Скрипт генератора градиентного текста для Minecraft (WYSIWYG в стиле Birdflop)
  */
 
@@ -277,7 +277,7 @@
     // 5. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
     // ==========================================
     const state = {
-        text: 'ASTRUM',
+        text: 'ALTRUM',
         font: 'default',
         format: 'minimessage_tag',
         colors: ['#F071DB', '#9B62E0', '#3B82F6'],
@@ -996,7 +996,7 @@
     // ==========================================
     // 10. СОХРАНЁННЫЕ ПРЕСЕТЫ ПОЛЬЗОВАТЕЛЯ (КАК В ГАРДЕРОБЕ)
     // ==========================================
-    const PRESETS_STORAGE_KEY = 'astrum_saved_rgb_presets';
+    const PRESETS_STORAGE_KEY = 'altrum_saved_rgb_presets';
 
     function getSavedPresets() {
         try {

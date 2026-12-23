@@ -1,5 +1,5 @@
 /**
- * Cloudflare Worker для Гардероба скинов ASTRUM
+ * Cloudflare Worker для Гардероба скинов ALTRUM
  * Проксирует запросы к MineSkin API и SkinsRestorer Axolotl, обходит CORS, кэширует скины по SHA-256
  * и позволяет генерировать скины как файлом, так и по ссылкам (Discord, Imgur и др.),
  * а также прикреплять официальные плащи Minecraft через официальный прокси SkinsRestorer (Axolotl).
@@ -45,7 +45,7 @@ export default {
         status: "ok",
         service: "astrum-wardrobe-proxy",
         version: "3.0.0",
-        message: "API гардероба ASTRUM активно (поддерживает MineSkin v2 и SkinsRestorer Axolotl для плащей).",
+        message: "API гардероба ALTRUM активно (поддерживает MineSkin v2 и SkinsRestorer Axolotl для плащей).",
         hasApiKey: Boolean(env.MINESKIN_API_KEY),
         endpoints: {
           "POST /": "Загрузка скина (multipart/form-data с полями 'skin', 'model', 'cape' или JSON с полями 'url', 'model', 'cape')",
@@ -196,7 +196,7 @@ export default {
             const axRes = await fetch("https://axolotl.skinsrestorer.net/mineskin/skins", {
               method: "POST",
               headers: {
-                "User-Agent": "AstrumWardrobe/3.0 (https://astrums.pro)",
+                "User-Agent": "AltrumWardrobe/3.0 (https://altrum.pro)",
               },
               body: axolotlFormData,
             });
@@ -226,7 +226,7 @@ export default {
             const decryptRes = await fetch(
               `https://axolotl.skinsrestorer.net/mineskin/decrypt-url?encryptedUrl=${encodeURIComponent(axolotlUrl)}`,
               {
-                headers: { "User-Agent": "AstrumWardrobe/3.0 (https://astrums.pro)" },
+                headers: { "User-Agent": "AltrumWardrobe/3.0 (https://altrum.pro)" },
               }
             );
             if (decryptRes.ok) {
@@ -291,7 +291,7 @@ export default {
       mineskinFormData.append("visibility", "1"); // 1 = unlisted
 
       const headers = {
-        "User-Agent": "AstrumWardrobe/3.0 (https://astrums.pro)",
+        "User-Agent": "AltrumWardrobe/3.0 (https://altrum.pro)",
       };
       const apiKey = env.MINESKIN_API_KEY ? env.MINESKIN_API_KEY.trim() : null;
       if (apiKey) {

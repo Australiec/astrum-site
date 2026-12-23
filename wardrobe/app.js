@@ -1,5 +1,5 @@
 /**
- * ASTRUM — Гардероб (3D просмотр скинов и плащей, MineSkin и локальное хранилище)
+ * ALTRUM — Гардероб (3D просмотр скинов и плащей, MineSkin и локальное хранилище)
  */
 
 (() => {
@@ -453,7 +453,7 @@
   function initCapes() {
     // Удаляем старый кэш динамических плащей, если он остался в браузере
     try {
-      localStorage.removeItem("astrum_cached_dynamic_capes");
+      localStorage.removeItem("altrum_cached_dynamic_capes");
     } catch (e) {}
 
     if (!capesGrid) return;
@@ -728,7 +728,7 @@
   }
 
   // 5. Локальное хранилище скинов игрока (IndexedDB)
-  const DB_NAME = "AstrumWardrobeDB";
+  const DB_NAME = "AltrumWardrobeDB";
   const DB_VERSION = 1;
   const STORE_NAME = "saved_skins";
 
@@ -779,10 +779,10 @@
       console.error("IndexedDB error:", e);
       // Fallback на localStorage
       try {
-        const raw = localStorage.getItem("astrum_saved_skins") || "[]";
+        const raw = localStorage.getItem("altrum_saved_skins") || "[]";
         const list = JSON.parse(raw);
         list.unshift(skinItem);
-        localStorage.setItem("astrum_saved_skins", JSON.stringify(list.slice(0, 15)));
+        localStorage.setItem("altrum_saved_skins", JSON.stringify(list.slice(0, 15)));
         showToast("Скин сохранён в гардероб!");
         renderWardrobeInventory();
       } catch (err) {
@@ -802,7 +802,7 @@
       });
     } catch {
       try {
-        const raw = localStorage.getItem("astrum_saved_skins") || "[]";
+        const raw = localStorage.getItem("altrum_saved_skins") || "[]";
         return JSON.parse(raw);
       } catch {
         return [];
@@ -822,10 +822,10 @@
       };
     } catch {
       try {
-        const raw = localStorage.getItem("astrum_saved_skins") || "[]";
+        const raw = localStorage.getItem("altrum_saved_skins") || "[]";
         let list = JSON.parse(raw);
         list = list.filter(x => x.id !== id);
-        localStorage.setItem("astrum_saved_skins", JSON.stringify(list));
+        localStorage.setItem("altrum_saved_skins", JSON.stringify(list));
         showToast("Скин удален");
         renderWardrobeInventory();
       } catch {}

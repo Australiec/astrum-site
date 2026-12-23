@@ -34,7 +34,7 @@ export default {
                 headers: {
                     "Content-Type": "application/json",
                     Accept: "application/json",
-                    "User-Agent": "astrum-decap-oauth",
+                    "User-Agent": "altrum-decap-oauth",
                 },
                 body: JSON.stringify({
                     client_id: env.GITHUB_CLIENT_ID,
@@ -48,7 +48,7 @@ export default {
             return page("success", { token: data.access_token, provider: "github" }, env);
         }
 
-        return new Response("ASTRUM Decap OAuth: работает", {
+        return new Response("ALTRUM Decap OAuth: работает", {
             headers: { "content-type": "text/plain; charset=utf-8" },
         });
     },

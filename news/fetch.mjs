@@ -26,7 +26,7 @@ const avatarsDir = join(root, "assets", "news", "avatars");
 const emojisDir = join(root, "assets", "news", "emojis");
 
 const API_BASE = "https://discord.com/api/v10";
-const USER_AGENT = "AstrumNewsSync (https://astrums.pro, 1.0.0)";
+const USER_AGENT = "AltrumNewsSync (https://altrum.pro, 1.0.0)";
 const SCHEMA_VERSION = 2;
 const ALLOWED_MSG_TYPES = new Set([0, 19, 20, 21, 23]);
 const IMAGE_EXT_RE = /\.(png|jpe?g|webp|avif|gif)(\?|$)/i;
@@ -702,7 +702,7 @@ async function main() {
             }
 
             if (msg.author?.id) {
-                usersMeta[msg.author.id] = msg.author.global_name || msg.author.username || usersMeta[msg.author.id] || "ASTRUM";
+                usersMeta[msg.author.id] = msg.author.global_name || msg.author.username || usersMeta[msg.author.id] || "ALTRUM";
             }
             for (const mention of msg.mentions || []) {
                 if (mention?.id) {
@@ -872,7 +872,7 @@ async function main() {
                 discordUrl: `https://discord.com/channels/${guildId}/${cfg.id}/${msg.id}`,
                 author: {
                     id: msg.author?.id || "",
-                    name: msg.author?.global_name || msg.author?.username || "ASTRUM",
+                    name: msg.author?.global_name || msg.author?.username || "ALTRUM",
                     avatar: avatarRel,
                     isBot: true,
                     isWebhook: Boolean(msg.webhook_id),

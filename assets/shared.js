@@ -1,5 +1,5 @@
-/* ASTRUM — скрипт главной страницы (подключается с defer) */
-const IP = 'astrums.pro';
+/* ALTRUM — скрипт главной страницы (подключается с defer) */
+const IP = 'altrum.pro';
 
 /* копирование IP */
 const toast = document.getElementById('toast');
@@ -214,7 +214,7 @@ addEventListener('scroll', onScroll, { passive: true }); onScroll();
     sw.addEventListener('click', e => {
       const current = pendingSky || root.dataset.sky;
       const sky = current === 'night' ? 'day' : 'night';
-      try { localStorage.setItem('astrum-sky', sky); } catch {}
+      try { localStorage.setItem('altrum-sky', sky); } catch {}
       const hasPtr = e && e.detail > 0 && (e.clientX || e.clientY);
       const rect = sw.getBoundingClientRect();
       const origin = hasPtr ? { x: e.clientX, y: e.clientY } : { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
@@ -227,7 +227,7 @@ addEventListener('scroll', onScroll, { passive: true }); onScroll();
     if (mq.addEventListener) {
       mq.addEventListener('change', e => {
         try {
-          const saved = localStorage.getItem('astrum-sky');
+          const saved = localStorage.getItem('altrum-sky');
           if (saved === 'night' || saved === 'day') return;
         } catch {}
         transitionSky(e.matches ? 'day' : 'night', null);
@@ -239,7 +239,7 @@ addEventListener('scroll', onScroll, { passive: true }); onScroll();
 /* мягкое появление блоков при прокрутке */
 if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
-  document.querySelectorAll('.p,.card,.step,.qs,.band,.head,.home-news-card').forEach(el => { el.classList.add('rv'); io.observe(el); });
+  document.querySelectorAll('.rebrand-banner,.p,.card,.step,.qs,.band,.head,.home-news-card').forEach(el => { el.classList.add('rv'); io.observe(el); });
 }
 
 /* плавный аккордеон FAQ */

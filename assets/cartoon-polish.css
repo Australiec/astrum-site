@@ -1,4 +1,4 @@
-/* A softer, more playful finish for the original ASTRUM design. */
+/* A softer, more playful finish for the original ALTRUM design. */
 html { scroll-padding-top: 110px; }
 :focus-visible { outline: 3px solid var(--coral); outline-offset: 5px; }
 ::selection { background: #bd96f380; color: var(--ink); }

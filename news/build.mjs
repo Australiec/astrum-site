@@ -1,5 +1,5 @@
 /**
- * Сборщик раздела новостей ASTRUM:
+ * Сборщик раздела новостей ALTRUM:
  *   news/data/posts.json + meta.json  →  news/index.html, news/feed.json, news/<id>/index.html
  *
  * Запуск: node news/build.mjs
@@ -42,7 +42,7 @@ function getSiteUrl() {
         const site = readJsonSafe(join(root, "site.json"), {});
         if (site.url) return site.url.replace(/\/$/, "");
     } catch {}
-    return "https://astrums.pro";
+    return "https://altrum.pro";
 }
 
 function formatBytes(bytes) {
@@ -376,7 +376,7 @@ function renderCardHeaderHtml(post, ctx, siteUrl, { isSingle = false } = {}) {
         <div class="news-author">
             ${renderAuthorAvatar(post, assetPrefix)}
             <div class="news-author-meta">
-                <span class="news-author-name">${escapeHtml(post.author?.name || "ASTRUM")}</span>
+                <span class="news-author-name">${escapeHtml(post.author?.name || "ALTRUM")}</span>
                 ${dateHtml}
             </div>
         </div>
@@ -433,9 +433,9 @@ function buildHeadCommon({ title, desc, canonical, ogType = "website", ogImage, 
         <meta name="description" content="${escapeHtml(desc)}" />
         <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
         <link rel="canonical" href="${escapeHtml(canonical)}" />
-        <link rel="alternate" type="text/markdown" href="${rootPrefix}llms.txt" title="ASTRUM — LLM Context" />
+        <link rel="alternate" type="text/markdown" href="${rootPrefix}llms.txt" title="ALTRUM — LLM Context" />
         <meta property="og:type" content="${escapeHtml(ogType)}" />
-        <meta property="og:site_name" content="ASTRUM" />
+        <meta property="og:site_name" content="ALTRUM" />
         <meta property="og:locale" content="ru_RU" />
         <meta property="og:title" content="${escapeHtml(title)}" />
         <meta property="og:description" content="${escapeHtml(desc)}" />
@@ -457,7 +457,7 @@ function buildHeadCommon({ title, desc, canonical, ogType = "website", ogImage, 
             (function () {
                 var s = null;
                 try {
-                    s = localStorage.getItem("astrum-sky");
+                    s = localStorage.getItem("altrum-sky");
                 } catch (e) {}
                 if (s !== "night" && s !== "day") {
                     s = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "day" : "night";
@@ -526,7 +526,7 @@ function renderHomeNewsSection(posts) {
                                     bodyPreview = rest.replace(/^[\s.:;—–-]+/, "");
                                 }
                                 const previewText = trimExcerpt(
-                                    bodyPreview || `${p.categoryLabel} сервера Minecraft ASTRUM — подробности внутри новости.`,
+                                    bodyPreview || `${p.categoryLabel} сервера Minecraft ALTRUM — подробности внутри новости.`,
                                     160,
                                 );
 
@@ -615,7 +615,7 @@ export function buildNews() {
                 .join("\n"),
             listCtx,
         );
-        const excerpt = trimExcerpt(plainContent || `${categoryLabel} сервера Minecraft ASTRUM.`, 160);
+        const excerpt = trimExcerpt(plainContent || `${categoryLabel} сервера Minecraft ALTRUM.`, 160);
         return {
             ...enriched,
             title,
@@ -658,7 +658,7 @@ export function buildNews() {
                   .join("\n")
             : `<div class="news-empty">
                 <h2>Новостей пока нет</h2>
-                <p>Лента синхронизируется с каналами Discord автоматически. Загляните чуть позже или откройте <a href="https://discord.gg/7jnWGDB2fP" target="_blank" rel="noopener">Discord-сервер ASTRUM</a>.</p>
+                <p>Лента синхронизируется с каналами Discord автоматически. Загляните чуть позже или откройте <a href="https://discord.gg/7jnWGDB2fP" target="_blank" rel="noopener">Discord-сервер ALTRUM</a>.</p>
             </div>`;
 
     const remainingCount = Math.max(0, posts.length - INITIAL_SSR_COUNT);
@@ -671,21 +671,21 @@ export function buildNews() {
         "@graph": [
             {
                 "@type": "CollectionPage",
-                name: "Новости сервера — ASTRUM · Ванильный сервер Minecraft",
+                name: "Новости сервера — ALTRUM (ранее ASTRUM) · Ванильный сервер Minecraft",
                 url: `${SITE}/news/`,
-                description: "Новости, пресса и анонсы ивентов ванильного сервера Minecraft ASTRUM из официального Discord.",
+                description: "Новости, пресса и анонсы ивентов ванильного сервера Minecraft ALTRUM (Альтрум, ранее ASTRUM) из официального Discord.",
                 inLanguage: "ru-RU",
                 isPartOf: {
                     "@type": "WebSite",
-                    name: "ASTRUM",
-                    alternateName: ["Аструм", "Astrum"],
+                    name: "ALTRUM",
+                    alternateName: ["Альтрум", "Altrum", "ASTRUM", "Аструм", "Astrum"],
                     url: `${SITE}/`,
                 },
             },
             {
                 "@type": "BreadcrumbList",
                 itemListElement: [
-                    { "@type": "ListItem", position: 1, name: "ASTRUM", item: `${SITE}/` },
+                    { "@type": "ListItem", position: 1, name: "ALTRUM", item: `${SITE}/` },
                     { "@type": "ListItem", position: 2, name: "Новости", item: `${SITE}/news/` },
                 ],
             },
@@ -707,13 +707,13 @@ export function buildNews() {
         .join("\n                        ");
 
     let listHtml = `${buildHeadCommon({
-        title: "Новости сервера — ASTRUM · Обновления, пресса и ивенты",
-        desc: "Свежие новости ванильного сервера Minecraft ASTRUM: объявления администрации, серверная пресса и анонсы ивентов из Discord.",
+        title: "Новости сервера — ALTRUM (ранее ASTRUM) · Обновления, пресса и ивенты",
+        desc: "Свежие новости ванильного сервера Minecraft ALTRUM (Альтрум, ранее ASTRUM): объявления администрации, серверная пресса и анонсы ивентов из Discord.",
         canonical: `${SITE}/news/`,
         ogImage: `${SITE}/assets/og.jpg`,
         ogWidth: 1200,
         ogHeight: 630,
-        ogAlt: "ASTRUM — новости сервера Minecraft, пресса и ивенты",
+        ogAlt: "ALTRUM — новости сервера Minecraft, пресса и ивенты",
         jsonLd: listLd,
         rootPrefix: "../",
     })}
@@ -763,6 +763,7 @@ export function buildNews() {
         ${LIGHTBOX_AND_TOAST_HTML}
         <script src="../assets/fx.js" defer></script>
         <script src="../assets/site-header.js" defer></script>
+        <script src="../assets/rebrand-notice.js" defer></script>
         <script src="./app.js" defer></script>
     </body>
 </html>
@@ -796,7 +797,7 @@ export function buildNews() {
         const ogImage = chosenImg?.src ? `${SITE}/${chosenImg.src.replace(/^\/+/, "")}` : `${SITE}/assets/og.jpg`;
         const ogWidth = chosenImg?.src ? chosenImg.width || undefined : 1200;
         const ogHeight = chosenImg?.src ? chosenImg.height || undefined : 630;
-        const authorName = post.author?.name || "ASTRUM";
+        const authorName = post.author?.name || "ALTRUM";
 
         const articleLd = JSON.stringify({
             "@context": "https://schema.org",
@@ -814,13 +815,13 @@ export function buildNews() {
                     articleSection: post.categoryLabel,
                     image: ogImage,
                     author: {
-                        "@type": authorName === "ASTRUM" ? "Organization" : "Person",
+                        "@type": authorName === "ALTRUM" ? "Organization" : "Person",
                         name: authorName,
                     },
                     publisher: {
                         "@type": "Organization",
-                        name: "ASTRUM",
-                        alternateName: ["Аструм", "Astrum"],
+                        name: "ALTRUM",
+                        alternateName: ["Альтрум", "Altrum", "ASTRUM", "Аструм", "Astrum"],
                         url: `${SITE}/`,
                         logo: { "@type": "ImageObject", url: `${SITE}/assets/logo.webp?v=20261112-1` },
                     },
@@ -828,7 +829,7 @@ export function buildNews() {
                 {
                     "@type": "BreadcrumbList",
                     itemListElement: [
-                        { "@type": "ListItem", position: 1, name: "ASTRUM", item: `${SITE}/` },
+                        { "@type": "ListItem", position: 1, name: "ALTRUM", item: `${SITE}/` },
                         { "@type": "ListItem", position: 2, name: "Новости", item: `${SITE}/news/` },
                         { "@type": "ListItem", position: 3, name: post.title, item: postCanonical },
                     ],
@@ -864,7 +865,7 @@ export function buildNews() {
                 : "";
 
         let pageHtml = `${buildHeadCommon({
-            title: `${post.title} — Новости ASTRUM`,
+            title: `${post.title} — Новости ALTRUM`,
             desc: post.excerpt,
             canonical: postCanonical,
             ogType: "article",
@@ -920,6 +921,7 @@ export function buildNews() {
         ${LIGHTBOX_AND_TOAST_HTML}
         <script src="../../assets/fx.js" defer></script>
         <script src="../../assets/site-header.js" defer></script>
+        <script src="../../assets/rebrand-notice.js" defer></script>
         <script src="../app.js" defer></script>
     </body>
 </html>

@@ -11,8 +11,8 @@ backend:
 local_backend: true
 
 locale: ru
-site_url: https://astrums.pro
-display_url: https://astrums.pro/wiki/
+site_url: https://altrum.pro
+display_url: https://altrum.pro/wiki/
 media_folder: assets/wiki
 public_folder: /assets/wiki
 

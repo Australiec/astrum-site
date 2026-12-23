@@ -3,41 +3,41 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>Карта мира — ASTRUM · Ванильный сервер Minecraft 26.2</title>
-        <meta name="description" content="Живая интерактивная карта мира Майнкрафт сервера ASTRUM (Аструм): города, спавн, динамические границы измерений и игроки онлайн." />
+        <title>Карта мира — ALTRUM (ранее ASTRUM) · Ванильный сервер Minecraft 26.4</title>
+        <meta name="description" content="Живая интерактивная карта мира Майнкрафт сервера ALTRUM (Альтрум, ранее ASTRUM): города, спавн, динамические границы измерений и игроки онлайн." />
         <meta name="robots" content="index, follow" />
         <meta name="theme-color" content="#010101" />
         <meta name="color-scheme" content="dark light" />
-        <link rel="canonical" href="https://astrums.pro/map/" />
+        <link rel="canonical" href="https://altrum.pro/map/" />
         <meta property="og:type" content="website" />
-        <meta property="og:site_name" content="ASTRUM" />
+        <meta property="og:site_name" content="ALTRUM" />
         <meta property="og:locale" content="ru_RU" />
-        <meta property="og:title" content="Карта мира — ASTRUM · Ванильный сервер Minecraft 26.2" />
+        <meta property="og:title" content="Карта мира — ALTRUM (ранее ASTRUM) · Ванильный сервер Minecraft 26.4" />
         <meta
             property="og:description"
-            content="Живая интерактивная карта мира Майнкрафт сервера ASTRUM (Аструм): города, спавн, динамические границы измерений и игроки онлайн."
+            content="Живая интерактивная карта мира Майнкрафт сервера ALTRUM (Альтрум, ранее ASTRUM): города, спавн, динамические границы измерений и игроки онлайн."
         />
-        <meta property="og:url" content="https://astrums.pro/map/" />
-        <meta property="og:image" content="https://astrums.pro/assets/og.jpg" />
+        <meta property="og:url" content="https://altrum.pro/map/" />
+        <meta property="og:image" content="https://altrum.pro/assets/og.jpg" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Карта мира — ASTRUM · Ванильный сервер Minecraft 26.2" />
-        <meta name="twitter:description" content="Живая интерактивная карта мира Майнкрафт сервера ASTRUM (Аструм): города, спавн, динамические границы измерений и игроки онлайн." />
-        <meta name="twitter:image" content="https://astrums.pro/assets/og.jpg" />
+        <meta name="twitter:title" content="Карта мира — ALTRUM (ранее ASTRUM) · Ванильный сервер Minecraft 26.4" />
+        <meta name="twitter:description" content="Живая интерактивная карта мира Майнкрафт сервера ALTRUM (Альтрум, ранее ASTRUM): города, спавн, динамические границы измерений и игроки онлайн." />
+        <meta name="twitter:image" content="https://altrum.pro/assets/og.jpg" />
         <script type="application/ld+json">
         {
             "@context": "https://schema.org",
             "@type": "WebPage",
-            "name": "Карта мира — ASTRUM · Ванильный сервер Minecraft 26.2",
-            "url": "https://astrums.pro/map/",
-            "description": "Живая интерактивная карта мира Майнкрафт сервера ASTRUM (Аструм): города, спавн, динамические границы измерений и координаты.",
+            "name": "Карта мира — ALTRUM (ранее ASTRUM) · Ванильный сервер Minecraft 26.4",
+            "url": "https://altrum.pro/map/",
+            "description": "Живая интерактивная карта мира Майнкрафт сервера ALTRUM (Альтрум, ранее ASTRUM): города, спавн, динамические границы измерений и координаты.",
             "inLanguage": "ru-RU",
             "isPartOf": {
                 "@type": "WebSite",
-                "name": "ASTRUM",
-                "alternateName": ["Аструм", "Astrum"],
-                "url": "https://astrums.pro/"
+                "name": "ALTRUM",
+                "alternateName": ["Альтрум", "Altrum", "ASTRUM", "Аструм", "Astrum"],
+                "url": "https://altrum.pro/"
             }
         }
         </script>
@@ -51,7 +51,7 @@
             (function () {
                 var s = null;
                 try {
-                    s = localStorage.getItem("astrum-sky");
+                    s = localStorage.getItem("altrum-sky");
                 } catch (e) {}
                 if (s !== "night" && s !== "day") {
                     s = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "day" : "night";
@@ -231,6 +231,207 @@
             #splash__error[aria-hidden="true"] {
                 display: none;
             }
+            #map-offline {
+                position: relative;
+                width: min(560px, calc(100% - 32px));
+                padding: 30px 28px 26px;
+                border-radius: 28px;
+                background: var(--surface, #ffffff);
+                color: var(--ink, #2b1c31);
+                border: 1px solid color-mix(in srgb, var(--coral, #b91b9f) 30%, var(--line, rgba(43, 28, 49, 0.12)));
+                box-shadow:
+                    0 6px 0 color-mix(in srgb, var(--coral, #b91b9f) 14%, var(--surface, #ffffff)),
+                    0 24px 60px -18px rgba(30, 12, 40, 0.28);
+                text-align: center;
+                isolation: isolate;
+                overflow: hidden;
+                cursor: default;
+                animation: splash-fade 0.3s ease;
+            }
+            html[data-sky="night"] #map-offline {
+                background: #141216;
+                border-color: rgba(240, 113, 219, 0.28);
+                box-shadow:
+                    0 6px 0 rgba(240, 113, 219, 0.14),
+                    0 24px 64px -18px rgba(0, 0, 0, 0.78);
+            }
+            #map-offline::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                border-radius: inherit;
+                background:
+                    radial-gradient(circle at 20% 18%, color-mix(in srgb, var(--coral, #b91b9f) 16%, transparent), transparent 55%),
+                    radial-gradient(circle at 82% 85%, rgba(146, 83, 212, 0.14), transparent 52%);
+                pointer-events: none;
+                z-index: -1;
+            }
+            #map-offline[hidden] {
+                display: none !important;
+            }
+            .mo-icon {
+                width: 64px;
+                height: 64px;
+                margin: 0 auto 18px;
+                border-radius: 20px;
+                display: grid;
+                place-items: center;
+                background: linear-gradient(135deg, var(--coral, #b91b9f) 0%, #9253d4 100%);
+                color: #ffffff;
+                transform: rotate(-4deg);
+                box-shadow: 0 5px 0 #8b117a, 0 12px 26px -6px color-mix(in srgb, var(--coral, #b91b9f) 46%, transparent);
+            }
+            html[data-sky="night"] .mo-icon {
+                background: linear-gradient(135deg, var(--coral, #f071db) 0%, #bd96f3 100%);
+                box-shadow: 0 5px 0 #9f2d8f, 0 12px 26px -6px rgba(240, 113, 219, 0.42);
+            }
+            .mo-icon svg {
+                width: 30px;
+                height: 30px;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 2.1;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+            .mo-kicker {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 5px 12px;
+                border-radius: 999px;
+                font-size: 11px;
+                font-weight: 800;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: var(--coral, #b91b9f);
+                background: color-mix(in srgb, var(--coral, #b91b9f) 11%, transparent);
+                border: 1px solid color-mix(in srgb, var(--coral, #b91b9f) 26%, transparent);
+                margin-bottom: 12px;
+            }
+            #map-offline h2 {
+                font-family: Rubik, system-ui, sans-serif;
+                font-size: clamp(22px, 3vw, 27px);
+                font-weight: 900;
+                letter-spacing: -0.02em;
+                line-height: 1.15;
+                margin: 0 0 10px;
+                color: var(--ink, #2b1c31);
+            }
+            #map-offline p {
+                font-size: 14.5px;
+                line-height: 1.6;
+                color: var(--muted, #78667d);
+                margin: 0 auto 20px;
+                max-width: 44ch;
+            }
+            #map-offline p strong {
+                color: var(--ink, #2b1c31);
+                font-weight: 700;
+            }
+            .mo-actions {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            .mo-btn-main {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                border: 0;
+                border-radius: 14px;
+                padding: 11px 20px;
+                background: linear-gradient(135deg, var(--coral, #b91b9f) 0%, #9253d4 100%);
+                color: #ffffff;
+                font-family: Rubik, system-ui, sans-serif;
+                font-size: 14px;
+                font-weight: 800;
+                cursor: pointer;
+                box-shadow: 0 4px 0 #8b117a;
+                transition: transform 0.14s ease, filter 0.14s ease;
+            }
+            html[data-sky="night"] .mo-btn-main {
+                background: linear-gradient(135deg, var(--coral, #f071db) 0%, #bd96f3 100%);
+                box-shadow: 0 4px 0 #9f2d8f;
+            }
+            .mo-btn-main:hover {
+                filter: brightness(1.06);
+                transform: translateY(-1px);
+            }
+            .mo-btn-main:active {
+                transform: translateY(1px);
+            }
+            .mo-btn-main svg {
+                width: 16px;
+                height: 16px;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 2.3;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+            .mo-btn-ghost {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                padding: 10px 16px;
+                border-radius: 14px;
+                border: 1px solid var(--line, rgba(43, 28, 49, 0.14));
+                background: color-mix(in srgb, var(--ink, #2b1c31) 5%, transparent);
+                color: var(--ink, #2b1c31);
+                font-family: Rubik, system-ui, sans-serif;
+                font-size: 13.5px;
+                font-weight: 700;
+                text-decoration: none;
+                transition: border-color 0.15s, color 0.15s, transform 0.14s;
+            }
+            .mo-btn-ghost:hover {
+                border-color: var(--coral, #b91b9f);
+                color: var(--coral, #b91b9f);
+                transform: translateY(-1px);
+            }
+            .mo-foot {
+                margin-top: 18px;
+                padding-top: 14px;
+                border-top: 1px solid var(--line, rgba(43, 28, 49, 0.1));
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 8px 16px;
+                font-size: 12.5px;
+                font-weight: 600;
+                color: var(--muted, #78667d);
+            }
+            .mo-foot code {
+                font-family: inherit;
+                font-weight: 700;
+                padding: 2px 7px;
+                border-radius: 7px;
+                background: color-mix(in srgb, var(--coral, #b91b9f) 11%, transparent);
+                color: var(--coral, #b91b9f);
+            }
+            .mo-foot a {
+                color: var(--coral, #b91b9f);
+                text-decoration: underline;
+                text-underline-offset: 3px;
+            }
+            @media (max-width: 520px) {
+                #map-offline {
+                    padding: 24px 18px 20px;
+                    border-radius: 22px;
+                }
+                .mo-actions {
+                    flex-direction: column;
+                }
+                .mo-btn-main,
+                .mo-btn-ghost {
+                    width: 100%;
+                }
+            }
             .vh {
                 position: absolute;
                 width: 1px;
@@ -249,9 +450,9 @@
 
         <header class="top solid" id="site-nav">
     <div class="wrap">
-        <a href="../" class="brand" aria-label="ASTRUM — главная">
+        <a href="../" class="brand" aria-label="ALTRUM — главная">
             <img class="logo" src="../assets/logo.webp?v=20261112-1" width="36" height="36" alt="" />
-            <span>ASTRUM</span>
+            <span>ALTRUM</span>
         </a>
         <ul class="nav-links" id="main-menu">
             <li>
@@ -291,7 +492,7 @@
                 </a>
             </li>
             <li>
-                <a href="https://shop.astrums.pro" target="_blank" rel="noopener">
+                <a href="https://shop.altrum.pro" target="_blank" rel="noopener">
                     <svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
                         <path d="M3 6h18M16 10a4 4 0 0 1-8 0" />
@@ -347,10 +548,10 @@
         <!-- /LAYOUT:HEADER -->
         </div>
         <main class="map-frame">
-            <h1 class="vh">Карта мира ASTRUM</h1>
+            <h1 class="vh">Карта мира ALTRUM</h1>
 
             <div id="splash">
-                <svg id="splash__spinner" width="42" height="42" viewBox="0 0 38 38" stroke="var(--coral)" aria-label="Загрузка карты ASTRUM">
+                <svg id="splash__spinner" width="42" height="42" viewBox="0 0 38 38" stroke="var(--coral)" aria-label="Загрузка карты ALTRUM">
                     <g transform="translate(1 1)" stroke-width="2.5" fill="none">
                         <circle stroke-opacity=".25" cx="18" cy="18" r="18" stroke="currentColor"/>
                         <path d="M36 18c0-9.94-8.06-18-18-18">
@@ -362,6 +563,35 @@
                     <span id="splash__error-message" role="alert"></span>
                     <span id="splash__error-retry" aria-live="polite"></span>
                 </div>
+                <section id="map-offline" hidden role="status" aria-live="polite" aria-labelledby="map-offline-title">
+                    <div class="mo-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M9 4 3 7v13l6-3 6 3 6-3V4l-6 3Z" />
+                            <path d="M9 4v13M15 7v13" />
+                            <path d="M2 2l20 20" stroke-width="2.2" />
+                        </svg>
+                    </div>
+                    <span class="mo-kicker">✦ Онлайн-карта</span>
+                    <h2 id="map-offline-title">Карта временно недоступна</h2>
+                    <p>
+                        Сейчас не удаётся подключиться к серверу онлайн-карты — возможно, идут технические работы или обновление. Сам игровой сервер <strong>ALTRUM</strong> продолжает работать в обычном режиме.
+                    </p>
+                    <div class="mo-actions">
+                        <button type="button" class="mo-btn-main" id="map-retry-btn">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                                <path d="M3 3v5h5" />
+                            </svg>
+                            <span>Попробовать снова</span>
+                        </button>
+                        <a class="mo-btn-ghost" href="../">На главную</a>
+                        <a class="mo-btn-ghost" href="../wiki/">Вики</a>
+                    </div>
+                    <div class="mo-foot">
+                        <span>Игровой IP: <code>altrum.pro</code></span>
+                        <a href="https://discord.gg/7jnWGDB2fP" target="_blank" rel="noopener">Статус в Discord ↗</a>
+                    </div>
+                </section>
             </div>
 
             <div id="app" aria-hidden="true"></div>
@@ -422,24 +652,112 @@
 
                 const CF_ENDPOINT = 'https://map-cdn.astrums.pro/';
                 const YC_ENDPOINT = 'https://d5dd70mord2ad3qsu46h.ccx97b51.apigw.yandexcloud.net/';
+                let mapOfflineShown = false;
+                let liveAtlasBooted = false;
+
+                function showMapUnavailable(reason) {
+                    if (mapOfflineShown) return;
+                    mapOfflineShown = true;
+                    if (reason) console.warn('[ALTRUM Map] Карта недоступна:', reason);
+                    const splash = document.getElementById('splash');
+                    const spinner = document.getElementById('splash__spinner');
+                    const errBox = document.getElementById('splash__error');
+                    const offline = document.getElementById('map-offline');
+                    if (splash) {
+                        splash.hidden = false;
+                        splash.style.cursor = 'default';
+                    }
+                    if (spinner) spinner.style.display = 'none';
+                    if (errBox) {
+                        errBox.setAttribute('aria-hidden', 'true');
+                        errBox.style.display = 'none';
+                    }
+                    if (offline) offline.hidden = false;
+                }
+
+                // Перехватываем встроенные ошибки LiveAtlas (например,
+                // "Failed to load server configuration for 'squaremap'") и показываем понятную карточку
+                const errMsgEl = document.getElementById('splash__error-message');
+                const errBoxEl = document.getElementById('splash__error');
+                if (errMsgEl && errBoxEl) {
+                    const watchError = () => {
+                        const txt = (errMsgEl.textContent || '').trim();
+                        const hidden = errBoxEl.getAttribute('aria-hidden') === 'true';
+                        if (txt && !hidden) {
+                            showMapUnavailable(txt);
+                        }
+                    };
+                    new MutationObserver(watchError).observe(errMsgEl, {
+                        childList: true,
+                        subtree: true,
+                        characterData: true
+                    });
+                    new MutationObserver(watchError).observe(errBoxEl, {
+                        attributes: true,
+                        attributeFilter: ['aria-hidden']
+                    });
+                }
+
+                const retryBtn = document.getElementById('map-retry-btn');
+                if (retryBtn) {
+                    retryBtn.addEventListener('click', () => {
+                        if (liveAtlasBooted) {
+                            location.reload();
+                            return;
+                        }
+                        mapOfflineShown = false;
+                        const splash = document.getElementById('splash');
+                        const spinner = document.getElementById('splash__spinner');
+                        const offline = document.getElementById('map-offline');
+                        if (offline) offline.hidden = true;
+                        if (spinner) spinner.style.display = '';
+                        if (splash) splash.style.cursor = 'wait';
+                        startLiveAtlas();
+                    });
+                }
+
+                async function probeEndpoint(baseUrl, timeoutMs) {
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), timeoutMs);
+                    try {
+                        const res = await fetch(baseUrl + 'tiles/settings.json', {
+                            signal: controller.signal,
+                            mode: 'cors',
+                            cache: 'no-store'
+                        });
+                        if (!res.ok) throw new Error('HTTP ' + res.status);
+                        const ct = res.headers.get('content-type') || '';
+                        if (!ct.includes('json')) {
+                            await res.clone().json();
+                        }
+                        return true;
+                    } finally {
+                        clearTimeout(timer);
+                    }
+                }
 
                 async function startLiveAtlas() {
-                    let activeEndpoint = CF_ENDPOINT;
+                    let activeEndpoint = null;
 
-                    // Быстрая проверка доступности Cloudflare CDN (таймаут 1.8 сек)
+                    // Проверяем основной Cloudflare CDN, затем резервный Yandex Gateway
                     try {
-                        const controller = new AbortController();
-                        const timer = setTimeout(() => controller.abort(), 1800);
-                        const res = await fetch(CF_ENDPOINT + 'tiles/settings.json', {
-                            signal: controller.signal,
-                            mode: 'cors'
-                        });
-                        clearTimeout(timer);
-                        if (!res.ok) throw new Error('HTTP ' + res.status);
+                        await probeEndpoint(CF_ENDPOINT, 2200);
+                        activeEndpoint = CF_ENDPOINT;
                     } catch (e) {
-                        console.warn('[ASTRUM Map] Cloudflare недоступен, переключаемся на резервный Yandex Gateway:', e);
-                        activeEndpoint = YC_ENDPOINT;
+                        console.warn('[ALTRUM Map] Cloudflare недоступен, проверяем резервный Yandex Gateway:', e);
                     }
+
+                    if (!activeEndpoint) {
+                        try {
+                            await probeEndpoint(YC_ENDPOINT, 3500);
+                            activeEndpoint = YC_ENDPOINT;
+                        } catch (e) {
+                            showMapUnavailable(e);
+                            return;
+                        }
+                    }
+
+                    liveAtlasBooted = true;
 
                     // Конфигурация LiveAtlas
                     window.liveAtlasConfig = {
@@ -481,7 +799,7 @@
                             contextMenuCopyLink: 'Скопировать ссылку',
                             contextMenuCenterHere: 'Выровнять',
                             toggleTitle: 'Нажмите, чтобы переключить этот раздел',
-                            mapTitle: 'Карта мира ASTRUM',
+                            mapTitle: 'Карта мира ALTRUM',
                             layersTitle: 'Слои',
                             copyToClipboardSuccess: 'Скопировано в буфер обмена',
                             copyToClipboardError: 'Не удается скопировать в буфер обмена',
@@ -516,6 +834,7 @@
                     script.type = 'module';
                     script.crossOrigin = 'anonymous';
                     script.src = activeEndpoint + 'live-atlas/assets/index.a82d2095.js';
+                    script.addEventListener('error', () => showMapUnavailable('Failed to load LiveAtlas script'));
                     document.body.appendChild(script);
                 }
 
@@ -527,21 +846,18 @@
 
                 window.addEventListener('load', () => {
                     setTimeout(() => {
-                        if (!window.liveAtlasLoaded) {
-                            const errBox = document.getElementById('splash__error');
-                            const errMsg = document.getElementById('splash__error-message');
-                            const spinner = document.getElementById('splash__spinner');
-                            if (errBox && errMsg) {
-                                errBox.setAttribute('aria-hidden', 'false');
-                                errMsg.innerText = 'Не удалось загрузить компоненты карты. Проверьте соединение с интернетом.';
-                            }
-                            if (spinner) spinner.style.visibility = 'hidden';
+                        const splash = document.getElementById('splash');
+                        const app = document.getElementById('app');
+                        const appMounted = app && app.children.length > 0;
+                        if (!window.liveAtlasLoaded && !appMounted && splash && !splash.hidden) {
+                            showMapUnavailable('Timeout waiting for LiveAtlas');
                         }
-                    }, 6000);
+                    }, 9000);
                 });
             })();
         </script>
         <script src="../assets/site-header.js" defer></script>
+        <script src="../assets/rebrand-notice.js" defer></script>
         <!-- LAYOUT:ANALYTICS -->
         <!-- Analytics (Google Analytics G-2EKC6P77BN & Yandex.Metrika 110548865) -->
 <script>

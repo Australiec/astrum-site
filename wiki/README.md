@@ -1,4 +1,4 @@
-# Вики ASTRUM
+# Вики ALTRUM
 
 Статьи — это файлы `wiki/content/*.md`. Писать их удобно в редакторе **Decap CMS**: `/wiki/admin/`.
 При каждой публикации GitHub Actions собирает из статей обычные страницы (`/wiki/<статья>/`), `sitemap.xml` и `robots.txt`.
@@ -7,8 +7,8 @@
 
 | | Адрес | Вход |
 |---|---|---|
-| Decap CMS | `https://astrums.pro/wiki/admin/` | «Войти через GitHub» (нужен Worker, см. ниже) |
-| Запасной вход | `https://astrums.pro/wiki/admin/token.html` | токен GitHub (работает сразу) |
+| Decap CMS | `https://altrum.pro/wiki/admin/` | «Войти через GitHub» (нужен Worker, см. ниже) |
+| Запасной вход | `https://altrum.pro/wiki/admin/token.html` | токен GitHub (работает сразу) |
 
 Данные: репозиторий `Australiec/astrum-site`, ветка `main`.
 
@@ -18,10 +18,10 @@ GitHub → Settings → Developer settings → Personal access tokens → Fine-g
 
 ### Вход в Decap через GitHub (один раз)
 Decap на GitHub Pages нужен небольшой посредник для OAuth — бесплатный Cloudflare Worker.
-1. GitHub → Settings → Developer settings → OAuth Apps → New: Homepage `https://astrums.pro/`,
+1. GitHub → Settings → Developer settings → OAuth Apps → New: Homepage `https://altrum.pro/`,
    Callback URL `https://<имя-worker>.workers.dev/callback`. Запомните Client ID и создайте Client secret.
 2. Cloudflare → Workers → Create: вставьте код из `wiki/admin/oauth-worker.js`.
-   Variables: `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` (secret), `ALLOWED_ORIGIN` = `https://astrums.pro`.
+   Variables: `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` (secret), `ALLOWED_ORIGIN` = `https://altrum.pro`.
 3. В `wiki/admin/config.yml` раскомментируйте `base_url` и впишите адрес Worker. Готово.
 
 ## Как писать статью
